@@ -1,6 +1,31 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: api_keys
+#
+#  id                                                         :integer          not null, primary key
+#  bulk                                                       :boolean          default(FALSE), not null
+#  commercial(api key is being used by a commercial customer) :boolean          default(FALSE), not null
+#  community(used for a verified community use)               :boolean          default(FALSE), not null
+#  daily_limit(override default daily API request limit)      :integer
+#  disabled                                                   :boolean          default(FALSE), not null
+#  expires_at                                                 :datetime
+#  value                                                      :string           not null
+#  created_at                                                 :datetime         not null
+#  updated_at                                                 :datetime         not null
+#  user_id                                                    :integer          not null
+#
+# Indexes
+#
+#  index_api_keys_on_user_id  (user_id)
+#  index_api_keys_on_value    (value) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
 class ApiKey < ApplicationRecord
   extend T::Sig
 

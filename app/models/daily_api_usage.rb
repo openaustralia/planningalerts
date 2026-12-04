@@ -1,6 +1,25 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: daily_api_usages
+#
+#  id         :bigint           not null, primary key
+#  count      :integer          default(0), not null
+#  date       :date             not null
+#  api_key_id :integer          not null
+#
+# Indexes
+#
+#  index_daily_api_usages_on_api_key_id           (api_key_id)
+#  index_daily_api_usages_on_api_key_id_and_date  (api_key_id,date) UNIQUE
+#  index_daily_api_usages_on_date                 (date)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (api_key_id => api_keys.id)
+#
 class DailyApiUsage < ApplicationRecord
   extend T::Sig
 

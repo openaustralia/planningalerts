@@ -1,6 +1,15 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: geocode_queries
+#
+#  id         :bigint           not null, primary key
+#  query      :string           default(""), not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
 class GeocodeQuery < ApplicationRecord
   extend T::Sig
   has_many :geocode_results, dependent: :destroy

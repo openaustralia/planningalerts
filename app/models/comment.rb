@@ -3,6 +3,37 @@
 
 require "rest-client"
 
+# == Schema Information
+#
+# Table name: comments
+#
+#  id                          :integer          not null, primary key
+#  address                     :string
+#  hidden                      :boolean          default(FALSE), not null
+#  last_delivered_at           :datetime
+#  last_delivered_successfully :boolean
+#  name                        :string
+#  published                   :boolean          not null
+#  published_at                :datetime
+#  text                        :text
+#  created_at                  :datetime
+#  updated_at                  :datetime
+#  application_id              :integer          not null
+#  user_id                     :integer
+#
+# Indexes
+#
+#  fk_rails_03de2dc08c                                      (user_id)
+#  index_comments_on_application_id                         (application_id)
+#  index_comments_on_hidden                                 (hidden)
+#  index_comments_on_published                              (published)
+#  index_comments_on_published_at_and_published_and_hidden  (published_at,published,hidden)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (application_id => applications.id)
+#  fk_rails_...  (user_id => users.id)
+#
 class Comment < ApplicationRecord
   extend T::Sig
 

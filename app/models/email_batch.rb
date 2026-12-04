@@ -1,6 +1,21 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: email_batches
+#
+#  id              :integer          not null, primary key
+#  no_applications :integer          not null
+#  no_comments     :integer          not null
+#  no_emails       :integer          not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#
+# Indexes
+#
+#  index_email_batches_on_created_at  (created_at)
+#
 class EmailBatch < ApplicationRecord
   extend T::Sig
 

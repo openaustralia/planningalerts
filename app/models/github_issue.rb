@@ -1,6 +1,25 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: github_issues
+#
+#  id            :bigint           not null, primary key
+#  github_number :integer          not null
+#  github_repo   :string           not null
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#  authority_id  :integer          not null
+#
+# Indexes
+#
+#  index_github_issues_on_authority_id  (authority_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (authority_id => authorities.id)
+#
 class GithubIssue < ApplicationRecord
   extend T::Sig
   belongs_to :authority

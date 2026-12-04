@@ -1,6 +1,55 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: applications
+#
+#  id                       :integer          not null, primary key
+#  address                  :text
+#  comment_authority        :string
+#  comment_email            :string
+#  comments_disabled        :boolean          default(FALSE), not null
+#  comments_disabled_reason :text
+#  council_reference        :string(50)       default(""), not null
+#  date_received            :date
+#  date_scraped             :datetime         not null
+#  description              :text
+#  first_date_scraped       :datetime         not null
+#  hidden                   :boolean          default(FALSE), not null
+#  hidden_reason            :text
+#  info_url                 :string(1024)
+#  lat                      :float
+#  lng                      :float
+#  lonlat                   :geography        point, 4326
+#  no_alerted               :integer
+#  on_notice_from           :date
+#  on_notice_to             :date
+#  postcode                 :string(4)
+#  state                    :string(10)
+#  suburb                   :string(50)
+#  visible_comments_count   :integer          default(0), not null
+#  authority_id             :integer          not null
+#
+# Indexes
+#
+#  index_applications_on_authority_id_and_council_reference   (authority_id,council_reference) UNIQUE
+#  index_applications_on_authority_id_and_date_scraped        (authority_id,date_scraped)
+#  index_applications_on_authority_id_and_first_date_scraped  (authority_id,first_date_scraped)
+#  index_applications_on_date_scraped_and_lat_and_lng         (date_scraped,lat,lng)
+#  index_applications_on_first_date_scraped_and_lat_and_lng   (first_date_scraped,lat,lng)
+#  index_applications_on_hidden                               (hidden)
+#  index_applications_on_lat_and_lng_and_date_scraped         (lat,lng,date_scraped)
+#  index_applications_on_lonlat                               (lonlat) USING gist
+#  index_applications_on_postcode                             (postcode)
+#  index_applications_on_state                                (state)
+#  index_applications_on_suburb                               (suburb)
+#  index_applications_on_visible_comments_count               (visible_comments_count)
+#
+# Foreign Keys
+#
+#  applications_authority_id_fk  (authority_id => authorities.id)
+#
 class Application < ApplicationRecord
   extend T::Sig
 
