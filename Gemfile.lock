@@ -103,6 +103,9 @@ GEM
       sshkit (>= 1.6.1, != 1.7.0)
     altcha (2.0.1)
       base64
+    annotaterb (4.26.0)
+      activerecord (>= 6.0.0)
+      activesupport (>= 6.0.0)
     ast (2.4.3)
     autoprefixer-rails (10.4.19.0)
       execjs (~> 2)
@@ -823,6 +826,7 @@ DEPENDENCIES
   administrate (~> 0.20.0)
   administrate-field-paper_trail!
   altcha
+  annotaterb
   autoprefixer-rails
   aws-sdk-s3
   axe-core-capybara

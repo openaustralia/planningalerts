@@ -1,0 +1,18 @@
+---
+# Only the choices we rely on, so a gem upgrade that changes a default doesn't change our annotations.
+# Annotate models only: specs would repeat the same block, and spec/factories.rb isn't matched anyway.
+:models: true
+:routes: false
+:exclude_tests: true
+:exclude_factories: true
+:exclude_fixtures: true
+:exclude_serializers: true
+:position_in_class: before
+# id first, then columns A-Z, then timestamps, then associations
+:classified_sort: true
+# The PostGIS index on lonlat and the foreign keys explain how queries behave
+:show_indexes: true
+:show_foreign_keys: true
+:with_comment: true
+# Update the annotations after each db:migrate in development
+:skip_on_db_migrate: false
