@@ -94,6 +94,7 @@ namespace :planningalerts do
 
   desc "Read shapefile"
   task read_shapefile: :environment do
+    require "open-uri"
     require "zip"
 
     unless File.exist?("tmp/boundaries/LGA_2022_AUST_GDA94.shp")
@@ -116,6 +117,8 @@ namespace :planningalerts do
 
     # We're just loading the GDA94 as if it's WGS84 (srid 4326)
     factory = RGeo::Geographic.spherical_factory(srid: 4326)
+    counts = { new: 0, updated: 0, unchanged: 0 }
+
     RGeo::Shapefile::Reader.open("tmp/boundaries/LGA_2022_AUST_GDA94.shp", factory:) do |file|
       file.each do |record|
         # First get the LGA code for the current record
@@ -127,10 +130,27 @@ namespace :planningalerts do
         # if we can't find it.
         next if authority.nil?
 
-        puts "Loading boundary for #{authority.full_name}..."
+        # Only write when the boundary is missing or differs from the stored one
+        status =
+          if authority.boundary.nil?
+            :new
+          elsif authority.boundary.as_binary == record.geometry.as_binary
+            :unchanged
+          else
+            :updated
+          end
+        counts[status] += 1
+        next if status == :unchanged
+
+        puts "#{status.to_s.capitalize} boundary for #{authority.full_name}"
         authority.update!(boundary: record.geometry)
       end
     end
+
+    puts "New (previously blank): #{counts[:new]}"
+    puts "Updated: #{counts[:updated]}"
+    puts "Unchanged: #{counts[:unchanged]}"
+    puts "Total: #{counts.values.sum}"
   end
 
   # Dry run by default. Pass "execute" as the third argument to actually
