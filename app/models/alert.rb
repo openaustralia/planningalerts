@@ -66,8 +66,23 @@ class Alert < ApplicationRecord
   before_validation :geocode_from_address, unless: :geocoded?
   before_create :set_confirm_info
 
+  # An active authority whose boundary covers the alert's point, set by UpdateAlertAuthoritiesService.
+  # Null with no authority_checked_at means not looked up yet, null with a time means none covers it.
+  belongs_to :authority, optional: true
+
   scope(:active, -> { where(unsubscribed: false) })
   scope(:in_past_week, -> { where("created_at > ?", 7.days.ago) })
+
+  # Never looked up, or not since the area an authority covers changed
+  scope(:needing_authority_check, lambda {
+    active.where(<<~SQL.squish)
+      authority_checked_at IS NULL
+      OR (authority_id IS NULL
+          AND authority_checked_at < (SELECT MAX(coverage_changed_at) FROM authorities))
+      OR (authority_id IS NOT NULL
+          AND authority_checked_at < (SELECT coverage_changed_at FROM authorities WHERE authorities.id = alerts.authority_id))
+    SQL
+  })
 
   delegate :email, to: :user
 

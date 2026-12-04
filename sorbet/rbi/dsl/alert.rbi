@@ -266,8 +266,23 @@ class Alert
   end
 
   module GeneratedAssociationMethods
+    sig { returns(T.nilable(::Authority)) }
+    def authority; end
+
+    sig { params(value: T.nilable(::Authority)).void }
+    def authority=(value); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(::Authority) }
+    def build_authority(*args, &blk); end
+
     sig { params(args: T.untyped, blk: T.untyped).returns(::User) }
     def build_user(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(::Authority) }
+    def create_authority(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(::Authority) }
+    def create_authority!(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(::User) }
     def create_user(*args, &blk); end
@@ -275,8 +290,14 @@ class Alert
     sig { params(args: T.untyped, blk: T.untyped).returns(::User) }
     def create_user!(*args, &blk); end
 
+    sig { returns(T.nilable(::Authority)) }
+    def reload_authority; end
+
     sig { returns(T.nilable(::User)) }
     def reload_user; end
+
+    sig { void }
+    def reset_authority; end
 
     sig { void }
     def reset_user; end
@@ -363,6 +384,9 @@ class Alert
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def merge(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def needing_authority_check(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def none(*args, &blk); end
@@ -482,6 +506,106 @@ class Alert
 
     sig { void }
     def address_will_change!; end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def authority_checked_at; end
+
+    sig { params(value: T.nilable(::ActiveSupport::TimeWithZone)).returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def authority_checked_at=(value); end
+
+    sig { returns(T::Boolean) }
+    def authority_checked_at?; end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def authority_checked_at_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def authority_checked_at_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def authority_checked_at_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def authority_checked_at_change; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def authority_checked_at_change_to_be_saved; end
+
+    sig do
+      params(
+        from: T.nilable(::ActiveSupport::TimeWithZone),
+        to: T.nilable(::ActiveSupport::TimeWithZone)
+      ).returns(T::Boolean)
+    end
+    def authority_checked_at_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def authority_checked_at_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def authority_checked_at_previous_change; end
+
+    sig do
+      params(
+        from: T.nilable(::ActiveSupport::TimeWithZone),
+        to: T.nilable(::ActiveSupport::TimeWithZone)
+      ).returns(T::Boolean)
+    end
+    def authority_checked_at_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def authority_checked_at_previously_was; end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def authority_checked_at_was; end
+
+    sig { void }
+    def authority_checked_at_will_change!; end
+
+    sig { returns(T.nilable(::Integer)) }
+    def authority_id; end
+
+    sig { params(value: T.nilable(::Integer)).returns(T.nilable(::Integer)) }
+    def authority_id=(value); end
+
+    sig { returns(T::Boolean) }
+    def authority_id?; end
+
+    sig { returns(T.nilable(::Integer)) }
+    def authority_id_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def authority_id_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def authority_id_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::Integer), T.nilable(::Integer)])) }
+    def authority_id_change; end
+
+    sig { returns(T.nilable([T.nilable(::Integer), T.nilable(::Integer)])) }
+    def authority_id_change_to_be_saved; end
+
+    sig { params(from: T.nilable(::Integer), to: T.nilable(::Integer)).returns(T::Boolean) }
+    def authority_id_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::Integer)) }
+    def authority_id_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::Integer), T.nilable(::Integer)])) }
+    def authority_id_previous_change; end
+
+    sig { params(from: T.nilable(::Integer), to: T.nilable(::Integer)).returns(T::Boolean) }
+    def authority_id_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::Integer)) }
+    def authority_id_previously_was; end
+
+    sig { returns(T.nilable(::Integer)) }
+    def authority_id_was; end
+
+    sig { void }
+    def authority_id_will_change!; end
 
     sig { returns(T.nilable(::String)) }
     def confirm_id; end
@@ -1067,6 +1191,12 @@ class Alert
     def restore_address!; end
 
     sig { void }
+    def restore_authority_checked_at!; end
+
+    sig { void }
+    def restore_authority_id!; end
+
+    sig { void }
     def restore_confirm_id!; end
 
     sig { void }
@@ -1125,6 +1255,18 @@ class Alert
 
     sig { returns(T::Boolean) }
     def saved_change_to_address?; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def saved_change_to_authority_checked_at; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_authority_checked_at?; end
+
+    sig { returns(T.nilable([T.nilable(::Integer), T.nilable(::Integer)])) }
+    def saved_change_to_authority_id; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_authority_id?; end
 
     sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def saved_change_to_confirm_id; end
@@ -1528,6 +1670,12 @@ class Alert
     def will_save_change_to_address?; end
 
     sig { returns(T::Boolean) }
+    def will_save_change_to_authority_checked_at?; end
+
+    sig { returns(T::Boolean) }
+    def will_save_change_to_authority_id?; end
+
+    sig { returns(T::Boolean) }
     def will_save_change_to_confirm_id?; end
 
     sig { returns(T::Boolean) }
@@ -1657,6 +1805,9 @@ class Alert
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def merge(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def needing_authority_check(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def none(*args, &blk); end

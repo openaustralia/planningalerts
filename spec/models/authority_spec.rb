@@ -145,6 +145,54 @@ describe Authority do
     end
   end
 
+  describe "coverage_changed_at" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    let(:authority) { create(:authority, morph_name: "an_authority") }
+
+    # Not a travel_to the same second, so a later save is visibly later
+    def changes_coverage_stamp?(&block)
+      before = authority.reload.coverage_changed_at
+      travel(1.minute, &block)
+      authority.reload.coverage_changed_at != before
+    end
+
+    it "is set when the authority is created" do
+      expect(authority.coverage_changed_at).to be_present
+    end
+
+    it "is set when the boundary changes" do
+      boundary = RGeo::Geographic.spherical_factory(srid: 4326).then do |f|
+        ring = f.linear_ring([f.point(0, 0), f.point(1, 0), f.point(1, 1), f.point(0, 0)])
+        f.multi_polygon([f.polygon(ring)])
+      end
+
+      expect(changes_coverage_stamp? { authority.update!(boundary:) }).to be true
+    end
+
+    it "is set when the authority becomes inactive" do
+      expect(changes_coverage_stamp? { authority.update!(disabled: true) }).to be true
+    end
+
+    it "is set when the scraper is removed" do
+      expect(changes_coverage_stamp? { authority.update!(morph_name: "") }).to be true
+    end
+
+    it "is set when an inactive authority becomes active" do
+      authority.update!(morph_name: nil)
+
+      expect(changes_coverage_stamp? { authority.update!(morph_name: "an_authority") }).to be true
+    end
+
+    it "is not set when the scraper changes to another" do
+      expect(changes_coverage_stamp? { authority.update!(morph_name: "another_scraper") }).to be false
+    end
+
+    it "is not set by an unrelated change" do
+      expect(changes_coverage_stamp? { authority.update!(full_name: "A new name") }).to be false
+    end
+  end
+
   describe "#comments_per_week" do
     let(:authority) { create(:authority) }
 
