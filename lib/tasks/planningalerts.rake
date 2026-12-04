@@ -97,17 +97,19 @@ namespace :planningalerts do
     require "open-uri"
     require "zip"
 
-    unless File.exist?("tmp/boundaries/LGA_2022_AUST_GDA94.shp")
-      puts "Downloading shapefile..."
-      FileUtils.mkdir_p("tmp/boundaries")
-      URI.open("https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026/access-and-downloads/digital-boundary-files/LGA_2022_AUST_GDA94_SHP.zip") do |f|
-        zip_stream = Zip::InputStream.new(f)
-        while (entry = zip_stream.get_next_entry)
-          # Extract into tmp/boundaries directory
-          entry.extract("tmp/boundaries/#{entry.name}")
-        end
-      end
+    # Always download fresh, so a failed earlier run can't leave a partial file behind
+    puts "Downloading shapefile..."
+    FileUtils.rm_rf("tmp/boundaries")
+    FileUtils.mkdir_p("tmp/boundaries")
+    # Save the zip to disk first, as rubyzip 3 can't extract from a stream
+    zip_path = "tmp/boundaries/LGA_2022_AUST_GDA94_SHP.zip"
+    URI.open("https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026/access-and-downloads/digital-boundary-files/LGA_2022_AUST_GDA94_SHP.zip") do |f|
+      IO.copy_stream(f, zip_path)
     end
+    Zip::File.open(zip_path) do |zip|
+      zip.each { |entry| entry.extract(destination_directory: "tmp/boundaries") }
+    end
+    File.delete(zip_path)
 
     # See http://www.geoproject.com.au/gda.faq.html
     # "What is the difference between GDA94 and WGS84?"
