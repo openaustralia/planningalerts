@@ -1,6 +1,31 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: authorities
+#
+#  id                                                                                  :integer          not null, primary key
+#  asgs_2021                                                                           :string
+#  boundary                                                                            :geography        multipolygon, 4326
+#  disabled                                                                            :boolean          not null
+#  email                                                                               :string
+#  full_name                                                                           :string(200)      default(""), not null
+#  last_scraper_run_log                                                                :text
+#  morph_name                                                                          :string
+#  population_2021                                                                     :integer
+#  scraper_authority_label(For scrapers for multiple authorities filter by this label) :string
+#  short_name                                                                          :string(100)      default(""), not null
+#  state                                                                               :string(20)       not null
+#  website_url                                                                         :string
+#  created_at                                                                          :datetime
+#  updated_at                                                                          :datetime
+#  wikidata_id                                                                         :string
+#
+# Indexes
+#
+#  short_name_unique  (short_name) UNIQUE
+#
 class Authority < ApplicationRecord
   extend T::Sig
 

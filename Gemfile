@@ -209,6 +209,9 @@ group :test do
 end
 
 group :development do
+  # Lists each model's columns, indexes and foreign keys in a comment at the top of the model
+  gem "annotaterb"
+
   # To profile code in development
   gem "rack-mini-profiler"
 

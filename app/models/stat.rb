@@ -1,6 +1,14 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: stats
+#
+#  id    :integer          not null, primary key
+#  key   :string(25)       default(""), not null
+#  value :integer          not null
+#
 class Stat < ApplicationRecord
   extend T::Sig
 

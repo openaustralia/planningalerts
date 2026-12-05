@@ -1,6 +1,19 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: contact_messages
+#
+#  id         :bigint           not null, primary key
+#  details    :text             not null
+#  email      :string           not null
+#  name       :string
+#  reason     :string           not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  user_id    :integer
+#
 class ContactMessage < ApplicationRecord
   include ActiveStorage::Attached::Model
 

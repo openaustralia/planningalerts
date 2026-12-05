@@ -8,6 +8,20 @@
 # solved challenge could be replayed until it expired, which would let one round
 # of proof of work pay for a burst of submissions. Replay protection is entirely
 # ours.
+# == Schema Information
+#
+# Table name: altcha_solutions
+#
+#  id         :bigint           not null, primary key
+#  expires_at :datetime         not null
+#  signature  :string           not null
+#  created_at :datetime         not null
+#
+# Indexes
+#
+#  index_altcha_solutions_on_expires_at  (expires_at)
+#  index_altcha_solutions_on_signature   (signature) UNIQUE
+#
 class AltchaSolution < ApplicationRecord
   extend T::Sig
 

@@ -1,6 +1,48 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: application_versions
+#
+#  id                  :bigint           not null, primary key
+#  address             :text             not null
+#  comment_authority   :string
+#  comment_email       :string
+#  comment_url         :string(1024)
+#  current             :boolean          not null
+#  date_received       :date
+#  date_scraped        :datetime         not null
+#  description         :text             not null
+#  info_url            :string(1024)     default(""), not null
+#  lat                 :float
+#  lng                 :float
+#  lonlat              :geography        point, 4326
+#  on_notice_from      :date
+#  on_notice_to        :date
+#  postcode            :string(4)
+#  state               :string(10)
+#  suburb              :string(50)
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  application_id      :integer          not null
+#  previous_version_id :bigint
+#
+# Indexes
+#
+#  index_application_versions_on_application_id                (application_id)
+#  index_application_versions_on_date_scraped                  (date_scraped)
+#  index_application_versions_on_lat_and_lng_and_date_scraped  (lat,lng,date_scraped)
+#  index_application_versions_on_postcode                      (postcode)
+#  index_application_versions_on_previous_version_id           (previous_version_id)
+#  index_application_versions_on_state                         (state)
+#  index_application_versions_on_suburb                        (suburb)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (application_id => applications.id)
+#  fk_rails_...  (previous_version_id => application_versions.id)
+#
 class ApplicationVersion < ApplicationRecord
   extend T::Sig
 

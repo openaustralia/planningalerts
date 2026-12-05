@@ -2,6 +2,18 @@
 # frozen_string_literal: true
 
 # A message staff publish to show as a bar across the top of the site. The body is HTML, which is sanitised when shown.
+# == Schema Information
+#
+# Table name: announcements
+#
+#  id         :bigint           not null, primary key
+#  body       :text             not null
+#  ends_at    :datetime
+#  published  :boolean          default(FALSE), not null
+#  starts_at  :datetime
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
 class Announcement < ApplicationRecord
   extend T::Sig
 

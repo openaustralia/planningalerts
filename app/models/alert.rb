@@ -1,6 +1,39 @@
 # typed: strict
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: alerts
+#
+#  id                                                                                       :integer          not null, primary key
+#  address                                                                                  :string(120)      default(""), not null
+#  last_delivered_at                                                                        :datetime
+#  last_delivered_successfully                                                              :boolean
+#  last_processed                                                                           :datetime
+#  last_sent                                                                                :datetime
+#  lat                                                                                      :float            not null
+#  lng                                                                                      :float            not null
+#  lonlat                                                                                   :geography        point, 4326
+#  radius_meters                                                                            :integer          not null
+#  signup_ip(IP the alert was created from. Nulled out by ExpireSignupIpsJob after 90 days) :string
+#  unsubscribed                                                                             :boolean          default(FALSE), not null
+#  unsubscribed_at                                                                          :datetime
+#  unsubscribed_by                                                                          :string
+#  created_at                                                                               :datetime
+#  updated_at                                                                               :datetime
+#  confirm_id                                                                               :string(20)
+#  user_id                                                                                  :integer          not null
+#
+# Indexes
+#
+#  fk_rails_d4053234e7                         (user_id)
+#  index_alerts_on_lonlat                      (lonlat) USING gist
+#  index_alerts_on_user_id_and_address_active  (user_id,address) UNIQUE WHERE (unsubscribed = false)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
 class Alert < ApplicationRecord
   extend T::Sig
 
