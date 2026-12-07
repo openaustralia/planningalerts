@@ -1,0 +1,49 @@
+<section class="main-content__body">
+  <h1>Alerts not covered by an authority</h1>
+
+  <p>
+    A nightly job records which active authority covers each active alert. Only counts are shown here, not addresses.
+  </p>
+
+  <h2>Not yet checked</h2>
+  <p>
+    <%= number_with_delimiter(@report.number_unchecked) %> active alerts.
+    <% if (oldest = @report.oldest_unchecked_created_at) %>
+      The oldest was created <%= oldest.strftime("%-d %B %Y") %>.
+    <% end %>
+  </p>
+
+  <h2>Checked, but no active authority covers them</h2>
+  <p>
+    <%= number_with_delimiter(@report.number_uncovered) %> active alerts, by the state and postcode at the end of their address.
+    <% if @report.unparsed_count.positive? %>
+      A further <%= number_with_delimiter(@report.unparsed_count) %> have no state and postcode at the end of the address.
+    <% end %>
+  </p>
+  <table>
+    <thead>
+      <th>State and postcode</th>
+      <th>Alerts</th>
+    </thead>
+    <tbody>
+      <% @report.uncovered_by_state_and_postcode.each do |state_and_postcode, count| %>
+        <tr>
+          <td><%= state_and_postcode %></td>
+          <td><%= number_with_delimiter(count) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <h2>Active authorities with no boundary</h2>
+  <p>Alerts in these areas are listed above until a boundary is loaded for them.</p>
+  <% if @authorities_without_boundary.empty? %>
+    <p>None.</p>
+  <% else %>
+    <ul>
+      <% @authorities_without_boundary.each do |authority| %>
+        <li><%= link_to "#{authority.full_name}, #{authority.state}", admin_authority_path(authority) %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

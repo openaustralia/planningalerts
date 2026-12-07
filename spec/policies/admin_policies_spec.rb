@@ -35,6 +35,7 @@ describe Admin do
     Admin::ReportPolicy => { index?: %i[admin], show?: %i[admin], destroy?: %i[admin] },
     Admin::RolePolicy => { index?: %i[admin], show?: %i[admin], update?: [] },
     Admin::TestEmailsPolicy => { index?: %i[admin], create?: %i[admin] },
+    Admin::UncoveredAlertsPolicy => { index?: %i[admin] },
     Admin::UserPolicy => {
       index?: %i[admin api_editor], show?: %i[admin api_editor], update?: %i[admin], destroy?: %i[admin]
     }

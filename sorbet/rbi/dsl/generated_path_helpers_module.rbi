@@ -88,6 +88,9 @@ module GeneratedPathHelpersModule
   def admin_test_emails_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def admin_uncovered_alerts_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def admin_user_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

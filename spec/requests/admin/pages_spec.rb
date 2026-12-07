@@ -218,6 +218,38 @@ describe "Admin pages" do
     expect(response.body).to include("Top 50 users of the API", "Alex Example", "alex@example.com", "42")
   end
 
+  describe "uncovered alerts" do
+    def create_checked_alert(address, authority: nil)
+      create(:alert, address:, authority:, authority_checked_at: Time.zone.now)
+    end
+
+    it "reports unchecked alerts, uncovered ones by state and postcode, and authorities with no boundary" do
+      create(:alert, created_at: Time.zone.local(2026, 12, 1, 9, 30))
+      create_checked_alert("1 Example St, Exampleton NSW 2110")
+      create_checked_alert("2 Example St, Exampleton NSW 2110")
+      create_checked_alert("3 Sample Rd, Sampleville VIC, 3225")
+      create_checked_alert("4 Sample Rd, Somewhere")
+      create_checked_alert("5 Covered St, Coveredtown NSW 2000", authority: create(:authority))
+      create(:authority, full_name: "Boundaryless Shire Council", morph_name: "a_scraper", state: "VIC")
+
+      get admin_uncovered_alerts_path
+
+      expect_working_admin_page
+      expect(response.body).to include("Alerts not covered by an authority", "1 December 2026", "Boundaryless Shire Council")
+      expect(response.body).to match(%r{NSW 2110</td>\s*<td>2<})
+      expect(response.body).to match(%r{VIC 3225</td>\s*<td>1<})
+      expect(response.body).not_to include("NSW 2000", "Example St", "Somewhere")
+    end
+
+    it "is only for admins" do
+      sign_in create(:confirmed_user)
+
+      get admin_uncovered_alerts_path
+
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
+
   it "has the background jobs page" do
     get admin_background_jobs_path
 
