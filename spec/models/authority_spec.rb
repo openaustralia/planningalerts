@@ -52,6 +52,81 @@ describe Authority do
     end
   end
 
+  describe "how many days without a new application make an authority broken" do
+    let(:authority) { create(:authority) }
+
+    def scraped_days_ago(days)
+      create(:geocoded_application, authority:, date_scraped: days.days.ago)
+    end
+
+    it "uses 14 days when broken_after_days is nil" do
+      expect(build(:authority, broken_after_days: nil).broken_after_days_or_default).to eq 14
+    end
+
+    it "uses broken_after_days when it is set" do
+      expect(build(:authority, broken_after_days: 33).broken_after_days_or_default).to eq 33
+    end
+
+    it "is broken with the default limit when the newest application is 20 days old" do
+      scraped_days_ago(20)
+      expect(authority.broken?).to be true
+    end
+
+    it "is not broken when the newest application is 20 days old and the limit is 33" do
+      authority.update!(broken_after_days: 33)
+      scraped_days_ago(20)
+      expect(authority.broken?).to be false
+    end
+
+    it "is broken when the newest application is older than a raised limit" do
+      authority.update!(broken_after_days: 33)
+      scraped_days_ago(35)
+      expect(authority.broken?).to be true
+    end
+
+    it "is broken when the newest application is older than a lowered limit" do
+      authority.update!(broken_after_days: 7)
+      scraped_days_ago(10)
+      expect(authority.broken?).to be true
+    end
+
+    it "is not broken just inside the limit" do
+      scraped_days_ago(13)
+      expect(authority.broken?).to be false
+    end
+
+    it "is broken just outside the limit" do
+      scraped_days_ago(15)
+      expect(authority.broken?).to be true
+    end
+
+    it "is broken with no applications" do
+      expect(authority.broken?).to be true
+    end
+  end
+
+  describe "validating broken_after_days" do
+    it "allows nil" do
+      expect(build(:authority, broken_after_days: nil)).to be_valid
+    end
+
+    it "allows a positive whole number" do
+      expect(build(:authority, broken_after_days: 1)).to be_valid
+    end
+
+    it "allows 3650 days, the longest limit" do
+      expect(build(:authority, broken_after_days: 3650)).to be_valid
+    end
+
+    [0, -3, 2.5, 3651, 3_000_000].each do |value|
+      it "does not allow #{value}" do
+        authority = build(:authority, broken_after_days: value)
+        expect(authority).not_to be_valid
+        expect(authority.errors[:broken_after_days]).to be_present
+      end
+    end
+  end
+
   describe "short name encoded" do
     let!(:a1) { create(:authority, short_name: "Blue Mountains", full_name: "Blue Mountains City Council") }
     let!(:a2) { create(:authority, short_name: "Blue Mountains (new one)", full_name: "Blue Mountains City Council (fictional new one)") }

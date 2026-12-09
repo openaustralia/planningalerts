@@ -5,22 +5,23 @@
 #
 # Table name: authorities
 #
-#  id                                                                                  :integer          not null, primary key
-#  asgs_2021                                                                           :string
-#  boundary                                                                            :geography        multipolygon, 4326
-#  disabled                                                                            :boolean          not null
-#  email                                                                               :string
-#  full_name                                                                           :string(200)      default(""), not null
-#  last_scraper_run_log                                                                :text
-#  morph_name                                                                          :string
-#  population_2021                                                                     :integer
-#  scraper_authority_label(For scrapers for multiple authorities filter by this label) :string
-#  short_name                                                                          :string(100)      default(""), not null
-#  state                                                                               :string(20)       not null
-#  website_url                                                                         :string
-#  created_at                                                                          :datetime
-#  updated_at                                                                          :datetime
-#  wikidata_id                                                                         :string
+#  id                                                                                                                    :integer          not null, primary key
+#  asgs_2021                                                                                                             :string
+#  boundary                                                                                                              :geography        multipolygon, 4326
+#  broken_after_days(Days without a new application before the authority counts as broken. NULL means the default of 14) :integer
+#  disabled                                                                                                              :boolean          not null
+#  email                                                                                                                 :string
+#  full_name                                                                                                             :string(200)      default(""), not null
+#  last_scraper_run_log                                                                                                  :text
+#  morph_name                                                                                                            :string
+#  population_2021                                                                                                       :integer
+#  scraper_authority_label(For scrapers for multiple authorities filter by this label)                                   :string
+#  short_name                                                                                                            :string(100)      default(""), not null
+#  state                                                                                                                 :string(20)       not null
+#  website_url                                                                                                           :string
+#  created_at                                                                                                            :datetime
+#  updated_at                                                                                                            :datetime
+#  wikidata_id                                                                                                           :string
 #
 # Indexes
 #
@@ -34,9 +35,14 @@ class Authority < ApplicationRecord
   has_one :github_issue, dependent: :destroy
   has_paper_trail ignore: %i[last_scraper_run_log boundary]
 
+  DEFAULT_BROKEN_AFTER_DAYS = T.let(14, Integer)
+  MAX_BROKEN_AFTER_DAYS = T.let(3650, Integer)
+
   validate :short_name_encoded_is_unique
 
   validates :state, inclusion: { in: %w[NSW VIC QLD SA WA TAS NT ACT] }
+  # The upper limit (ten years) only stops a typo from breaking the date maths, it is not a judgement about gaps
+  validates :broken_after_days, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: MAX_BROKEN_AFTER_DAYS }, allow_nil: true
 
   scope(:enabled, -> { where(disabled: false) })
   scope(:active, -> { where(disabled: false).where("morph_name != '' AND morph_name IS NOT NULL") })
@@ -164,10 +170,16 @@ class Authority < ApplicationRecord
     applications.maximum(:first_date_scraped)
   end
 
-  # If the latest application is over two weeks old, the scraper's probably broken
+  sig { returns(Integer) }
+  def broken_after_days_or_default
+    broken_after_days || DEFAULT_BROKEN_AFTER_DAYS
+  end
+
+  # Broken when no new application has been scraped within this authority's limit
+  # (14 days unless an admin has set another)
   sig { returns(T::Boolean) }
   def broken?
-    applications.recent.empty?
+    applications.recent(broken_after_days_or_default).empty?
   end
 
   sig { returns(ActiveRecord::Relation) }
