@@ -8,7 +8,7 @@ module Admin
     sig { void }
     def index
       @report = T.let(UncoveredAlertsReport.new, T.nilable(UncoveredAlertsReport))
-      @authorities_without_boundary = T.let(T.must(@report).active_authorities_without_boundary, T.nilable(T::Array[Authority]))
+      @authorities_missing_data = T.let(T.must(@report).active_authorities_missing_data, T.nilable(T::Array[Authority]))
     end
   end
 end

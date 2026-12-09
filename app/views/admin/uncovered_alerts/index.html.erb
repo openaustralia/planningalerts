@@ -1,11 +1,12 @@
+<div class="main-content__header">
+  <h1 class="main-content__page-title">Alerts not covered by an authority</h1>
+</div>
 <section class="main-content__body">
-  <h1>Alerts not covered by an authority</h1>
-
   <p>
     A nightly job records which active authority covers each active alert. Only counts are shown here, not addresses.
   </p>
 
-  <h2>Not yet checked</h2>
+  <h2 style="font-size: 1.2em; margin-bottom: 0.5rem">Not yet checked</h2>
   <p>
     <%= number_with_delimiter(@report.number_unchecked) %> active alerts.
     <% if (oldest = @report.oldest_unchecked_created_at) %>
@@ -13,7 +14,7 @@
     <% end %>
   </p>
 
-  <h2>Checked, but no active authority covers them</h2>
+  <h2 style="font-size: 1.2em; margin: 3rem 0 0.5rem">Checked, but no active authority covers them</h2>
   <p>
     <%= number_with_delimiter(@report.number_uncovered) %> active alerts, by the state and postcode at the end of their address.
     <% if @report.unparsed_count.positive? %>
@@ -35,15 +36,45 @@
     </tbody>
   </table>
 
-  <h2>Active authorities with no boundary</h2>
-  <p>Alerts in these areas are listed above until a boundary is loaded for them.</p>
-  <% if @authorities_without_boundary.empty? %>
+  <h2 style="font-size: 1.2em; margin: 3rem 0 0.5rem">Active authorities missing a boundary or population, or with an invalid or duplicate code</h2>
+  <p>Alerts in an area with no boundary are listed above until one is loaded.</p>
+  <% if @authorities_missing_data.empty? %>
     <p>None.</p>
   <% else %>
-    <ul>
-      <% @authorities_without_boundary.each do |authority| %>
-        <li><%= link_to "#{authority.full_name}, #{authority.state}", admin_authority_path(authority) %></li>
-      <% end %>
-    </ul>
+    <table>
+      <thead>
+        <th>Authority</th>
+        <th>Wikidata ID</th>
+        <th>ASGS 2021</th>
+        <th>Blank</th>
+        <th>Invalid values</th>
+        <th>Duplicate codes</th>
+      </thead>
+      <tbody>
+        <% @authorities_missing_data.each do |authority| %>
+          <tr>
+            <td><%= link_to "#{authority.full_name}, #{authority.state}", admin_authority_path(authority) %></td>
+            <td><%= authority.wikidata_id %></td>
+            <td><%= authority.asgs_2021 %></td>
+            <td><%= @report.blank_fields(authority).to_sentence %></td>
+            <td><%= @report.invalid_values(authority).to_sentence %></td>
+            <td><%= safe_join(@report.duplicate_codes(authority), tag.br) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
   <% end %>
+  <ul>
+    <li>
+      <strong>Wikidata ID</strong> is the Wikidata item, <code>Q</code> followed by digits, for example <code>Q582046</code>.
+      <code>planningalerts:update_authorities_from_wikidata</code> uses it to fill in the population (and state, website and ASGS 2021 code).
+      An ABS code here makes that task stop with an error.
+    </li>
+    <li>
+      <strong>ASGS 2021</strong> is <code>LGA</code> followed by exactly 5 digits, the ABS local government area code, for example <code>LGA21010</code>.
+      <code>planningalerts:read_shapefile</code> uses it to find the boundary.
+    </li>
+    <li>A code should belong to one authority only, disabled ones included. <code>planningalerts:read_shapefile</code> loads a boundary into the first authority it finds with that ASGS 2021 code.</li>
+    <li>Authorities that are not councils, such as planning panels, never have a boundary or population.</li>
+  </ul>
 </section>

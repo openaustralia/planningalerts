@@ -223,19 +223,42 @@ describe "Admin pages" do
       create(:alert, address:, authority:, authority_checked_at: Time.zone.now)
     end
 
-    it "reports unchecked alerts, uncovered ones by state and postcode, and authorities with no boundary" do
+    it "reports unchecked alerts, uncovered ones by state and postcode, and authorities with no boundary or population" do
       create(:alert, created_at: Time.zone.local(2026, 12, 1, 9, 30))
       create_checked_alert("1 Example St, Exampleton NSW 2110")
       create_checked_alert("2 Example St, Exampleton NSW 2110")
       create_checked_alert("3 Sample Rd, Sampleville VIC, 3225")
       create_checked_alert("4 Sample Rd, Somewhere")
       create_checked_alert("5 Covered St, Coveredtown NSW 2000", authority: create(:authority))
-      create(:authority, full_name: "Boundaryless Shire Council", morph_name: "a_scraper", state: "VIC")
+      create(:authority, full_name: "Boundaryless Shire Council", morph_name: "a_scraper", state: "VIC",
+                         wikidata_id: "Q12345", asgs_2021: "LGA99999")
+
+      # Codes in the wrong field are listed even with a population
+      create(:authority, full_name: "Mixed Up Shire Council", morph_name: "a_scraper", population_2021: 100,
+                         wikidata_id: "LGA11111", asgs_2021: "Q22222")
+      create(:authority, full_name: "Short Code Shire Council", morph_name: "a_scraper", population_2021: 100,
+                         wikidata_id: "Q55555", asgs_2021: "LGA1234")
+      # A code shared with another authority, even a disabled one, is listed for the active one
+      create(:authority, full_name: "Twin One Council", morph_name: "a_scraper", population_2021: 100,
+                         wikidata_id: "Q66666", asgs_2021: "LGA55555")
+      create(:authority, full_name: "Twin Two Council", disabled: true, morph_name: "a_scraper", population_2021: 100,
+                         wikidata_id: "Q77777", asgs_2021: "LGA55555")
+      factory = RGeo::Geographic.spherical_factory(srid: 4326)
+      ring = factory.linear_ring([factory.point(0, 0), factory.point(1, 0), factory.point(1, 1), factory.point(0, 0)])
+      create(:authority, full_name: "Complete City Council", morph_name: "a_scraper", population_2021: 100,
+                         wikidata_id: "Q33333", asgs_2021: "LGA44444",
+                         boundary: factory.multi_polygon([factory.polygon(ring)]))
 
       get admin_uncovered_alerts_path
 
+      expect(response.body).to include("Mixed Up Shire Council", "Wikidata ID: LGA11111 and ASGS 2021: Q22222")
+      expect(response.body).to include("Short Code Shire Council", "ASGS 2021: LGA1234")
+      expect(response.body).to include("Twin One Council", "ASGS 2021 LGA55555 is also used by Twin Two Council")
+      expect(response.body).not_to include("Complete City Council", "Wikidata ID Q66666 is also used")
+      expect(response.body.scan("Twin Two Council").size).to eq 1
       expect_working_admin_page
-      expect(response.body).to include("Alerts not covered by an authority", "1 December 2026", "Boundaryless Shire Council")
+      expect(response.body).to include("Alerts not covered by an authority", "1 December 2026",
+                                       "Boundaryless Shire Council", "Q12345", "LGA99999", "Population and Boundary")
       expect(response.body).to match(%r{NSW 2110</td>\s*<td>2<})
       expect(response.body).to match(%r{VIC 3225</td>\s*<td>1<})
       expect(response.body).not_to include("NSW 2000", "Example St", "Somewhere")
