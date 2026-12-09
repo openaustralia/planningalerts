@@ -9,7 +9,7 @@ class ApiController < ApplicationController
   before_action :check_api_parameters
   before_action :require_api_key
   before_action :authenticate_bulk_api, only: %i[all date_scraped]
-  before_action :authenticate_admin_api, only: :authorities
+  before_action :authenticate_authorities_api, only: :authorities
   before_action :log_api_call
   before_action :update_api_usage
 
@@ -215,13 +215,15 @@ class ApiController < ApplicationController
     render_error("no bulk api access", :unauthorized)
   end
 
-  # The extra authority details are only for admins, such as Plannies Mate
+  # Flipper decides who gets the authorities list, and separately its costlier extra details
   sig { void }
-  def authenticate_admin_api
-    return unless params.key?(:stats) || params.key?(:last_log_lines)
-    return if T.must(@current_api_key).user&.has_role?(:admin)
-
-    render_error("no admin api access", :unauthorized)
+  def authenticate_authorities_api
+    user = T.must(@current_api_key).user
+    if !Flipper.enabled?(:authorities_api, user)
+      render_error("no authorities api access", :unauthorized)
+    elsif (params.key?(:stats) || params.key?(:last_log_lines)) && !Flipper.enabled?(:authorities_api_stats, user)
+      render_error("no authorities api stats access", :unauthorized)
+    end
   end
 
   # Positive whole numbers only, capped to limit memory and response size

@@ -1,0 +1,55 @@
+<%# Only shown to people given authorities_api in Flipper, as only they can use it %>
+<section class="mt-16">
+  <%= render HeadingComponent.new(tag: :h3).with_content("List of authorities (staff only)") %>
+  <p class="mt-4 text-xl text-navy">
+    Returns the planning authorities we collect from, ordered by state and name, with each one's scraper and whether
+    it may be broken. Use page and count to go through them, as with the other calls. Only API keys belonging to
+    people given access can use it; anyone else gets a 401.
+  </p>
+  <code class="block my-8 text-xl break-all text-navy">
+    <%= api_example_authorities_url_html(format: "json", key: api_key) %>
+  </code>
+  <% if api_key %>
+    <%= render ButtonComponent.new(tag: :a, size: "xl", type: :primary, href: api_example_authorities_url(format: "json", key: api_key)) do %>
+      View example
+    <% end %>
+  <% end %>
+
+  <% if Flipper.enabled?(:authorities_api_stats, current_user) %>
+    <%= render HeadingComponent.new(tag: :h4, extra_classes: "mt-12").with_content("Extra details") %>
+    <p class="mt-4 text-xl text-navy">
+      Two optional parameters add details that are slower to work out, such as for Plannies Mate. Each page with stats
+      runs several queries per authority, so use a smaller count if requests are slow.
+    </p>
+    <dl class="mt-8 text-xl text-navy">
+      <dt class="font-bold">stats=1</dt>
+      <dd class="mb-6 ml-6">
+        Adds to each authority:
+        <%= render BulletListComponent.new do |c| %>
+          <% c.with_item { "last_application_scraped_at: when the newest application was first collected" } %>
+          <% c.with_item { "last_application_updated_at: when an application was last collected or updated" } %>
+          <% c.with_item { "last_application_received_on: the latest date the council received an application" } %>
+          <% c.with_item { "first_application_scraped_at: when the oldest application was first collected" } %>
+          <% c.with_item { "week_count, month_count and total_count: applications first collected in the last week, the last month, and ever" } %>
+          <% c.with_item { "median_per_week: the median number of new applications in the weeks that had any" } %>
+          <% c.with_item { "github_issue: the repository and number of the scraper's GitHub issue" } %>
+        <% end %>
+        The dates and median are null for an authority with no applications, and github_issue is null when there is no issue.
+      </dd>
+      <dt class="font-bold">last_log_lines=N</dt>
+      <dd class="mb-6 ml-6">
+        Adds last_log_lines: the last N lines of the latest scraper run's log, as a list of lines without their line
+        endings, or null when there is no log. At most <%= ApiController::MAX_LOG_LINES %> lines are returned, and the parameter is ignored
+        unless it is a positive whole number.
+      </dd>
+    </dl>
+    <code class="block my-8 text-xl break-all text-navy">
+      <%= api_example_authorities_url_html(format: "json", key: api_key, extra_params: { stats: 1, last_log_lines: 10 }) %>
+    </code>
+    <% if api_key %>
+      <%= render ButtonComponent.new(tag: :a, size: "xl", type: :primary, href: api_example_authorities_url(format: "json", key: api_key, extra_params: { stats: 1, last_log_lines: 10 })) do %>
+        View example with extra details
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

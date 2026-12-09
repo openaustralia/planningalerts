@@ -31,9 +31,6 @@ if @stats
   )
 end
 
-if @last_log_lines
-  log = authority.last_scraper_run_log
-  result[:last_log_lines] = log && log.lines.last(@last_log_lines).join
-end
+result[:last_log_lines] = authority.last_scraper_run_log&.lines(chomp: true)&.last(@last_log_lines) if @last_log_lines
 
 { authority: result }

@@ -5,7 +5,10 @@ require "spec_helper"
 describe "API hostnames" do
   let(:key) { create(:api_key) }
 
-  before { allow(LogApiCallService).to receive(:call) }
+  before do
+    allow(LogApiCallService).to receive(:call)
+    Flipper.enable(:authorities_api)
+  end
 
   %w[api.planningalerts.org.au api-idle.planningalerts.org.au api.pa.org.localhost].each do |host|
     describe "on #{host}" do

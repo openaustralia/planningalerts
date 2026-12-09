@@ -56,3 +56,7 @@ CreateOrUpdateApplicationService.call(
     lng: 153.0238234
   }
 )
+
+# Give admins the authorities API, its extra details and their documentation, as in production
+Flipper.enable_group(:authorities_api, :admins)
+Flipper.enable_group(:authorities_api_stats, :admins)

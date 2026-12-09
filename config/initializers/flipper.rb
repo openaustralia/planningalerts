@@ -41,7 +41,13 @@ Flipper::UI.configure do |config|
                        "actor at send time, so only the boolean and percentage_of_time gates do " \
                        "anything; percentage_of_time is fine here, unlike on a form, because each " \
                        "email is an independent event, so it can be used for a staged rollout. " \
-                       "Transitional: removed when Cuttlefish is retired (#2236)"
+                       "Transitional: removed when Cuttlefish is retired (#2236)",
+      "authorities_api" => "Allow the /authorities API, and show its documentation on the API developer " \
+                           "page. The actor is the owner of the API key (or the person viewing the page), " \
+                           "so enable it for a group such as admins. Off for everyone else, who get a 401",
+      "authorities_api_stats" => "Allow the stats=1 and last_log_lines=N params on the /authorities API " \
+                                 "(#2407), used by Plannies Mate, and show their documentation. Costly to " \
+                                 "calculate, so enable it for a group such as admins rather than everyone"
     }
   end
 
@@ -67,4 +73,13 @@ end
 # signed in.
 Flipper.register(:admins) do |actor, context|
   actor.respond_to?(:has_role?) && actor.has_role?(:admin)
+end
+
+# A group for each of the other roles, for features that aren't only for admins
+Flipper.register(:api_editors) do |actor, context|
+  actor.respond_to?(:has_role?) && actor.has_role?(:api_editor)
+end
+
+Flipper.register(:scraper_editors) do |actor, context|
+  actor.respond_to?(:has_role?) && actor.has_role?(:scraper_editor)
 end

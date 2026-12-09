@@ -60,9 +60,31 @@ describe ApiController do
   let(:key) { create(:api_key) }
 
   describe "#authorities" do
+    before { Flipper.enable(:authorities_api) }
+
     it_behaves_like "an authenticated API" do
       let(:method) { :authorities }
       let(:params) { { format: "json" } }
+    end
+
+    it "refuses a key whose owner does not have authorities_api" do
+      Flipper.disable(:authorities_api)
+
+      get :authorities, params: { key: key.value, format: "json" }
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.body).to eq('{"error":"no authorities api access"}')
+    end
+
+    it "allows a key whose owner is in a group with authorities_api" do
+      Flipper.disable(:authorities_api)
+      Flipper.enable_group(:authorities_api, :scraper_editors)
+      user = create(:confirmed_user)
+      user.add_role(:scraper_editor)
+
+      get :authorities, params: { key: create(:api_key, user:).value, format: "json" }
+
+      expect(response).to have_http_status(:ok)
     end
 
     it "returns list of enabled authorities ordered by state and name" do
@@ -103,7 +125,9 @@ describe ApiController do
       end
     end
 
-    describe "admin-only stats and log lines" do
+    describe "stats and log lines" do
+      before { Flipper.enable_group(:authorities_api_stats, :admins) }
+
       let(:admin_key) do
         user = create(:confirmed_user)
         user.add_role(:admin)
@@ -133,13 +157,13 @@ describe ApiController do
       end
 
       [{ stats: "1" }, { last_log_lines: "10" }].each do |extra_params|
-        it "refuses #{extra_params.keys.first} for a key that does not belong to an admin" do
+        it "refuses #{extra_params.keys.first} for a key whose owner does not have authorities_api_stats" do
           create(:authority)
 
           get :authorities, params: { key: key.value, format: "json" }.merge(extra_params)
 
           expect(response).to have_http_status(:unauthorized)
-          expect(response.body).to eq('{"error":"no admin api access"}')
+          expect(response.body).to eq('{"error":"no authorities api stats access"}')
         end
       end
 
@@ -202,16 +226,28 @@ describe ApiController do
       end
 
       describe "last_log_lines" do
-        it "adds the last N lines of the scraper log" do
+        it "adds the last N lines of the scraper log, without their line endings" do
           create(:authority, last_scraper_run_log: "line 1\nline 2\nline 3\n")
 
-          expect(authority_json(admin_key, last_log_lines: "2")["last_log_lines"]).to eq("line 2\nline 3\n")
+          expect(authority_json(admin_key, last_log_lines: "2")["last_log_lines"]).to eq(["line 2", "line 3"])
+        end
+
+        it "removes Windows line endings too" do
+          create(:authority, last_scraper_run_log: "line 1\r\nline 2\r\n")
+
+          expect(authority_json(admin_key, last_log_lines: "10")["last_log_lines"]).to eq(["line 1", "line 2"])
         end
 
         it "adds the whole log when it is shorter than N lines" do
           create(:authority, last_scraper_run_log: "line 1\nline 2")
 
-          expect(authority_json(admin_key, last_log_lines: "10")["last_log_lines"]).to eq("line 1\nline 2")
+          expect(authority_json(admin_key, last_log_lines: "10")["last_log_lines"]).to eq(["line 1", "line 2"])
+        end
+
+        it "returns an empty list when the log is empty" do
+          create(:authority, last_scraper_run_log: "")
+
+          expect(authority_json(admin_key, last_log_lines: "10")["last_log_lines"]).to eq([])
         end
 
         it "returns null when there is no log" do
@@ -226,10 +262,10 @@ describe ApiController do
         it "returns at most 1000 lines" do
           create(:authority, last_scraper_run_log: (1..1005).map { |n| "line #{n}\n" }.join)
 
-          lines = authority_json(admin_key, last_log_lines: "2000")["last_log_lines"].lines
+          lines = authority_json(admin_key, last_log_lines: "2000")["last_log_lines"]
 
           expect(lines.count).to eq(1000)
-          expect(lines.first).to eq("line 6\n")
+          expect(lines.first).to eq("line 6")
         end
 
         %w[0 -1 abc].each do |value|
