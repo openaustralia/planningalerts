@@ -216,7 +216,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_07_000000) do
     t.integer "population_2021"
     t.string "asgs_2021"
     t.geography "boundary", limit: {:srid=>4326, :type=>"multi_polygon", :geographic=>true}
-    t.integer "broken_after_days", comment: "Days without a new application before the authority counts as broken. NULL means the default of 14"
+    t.integer "broken_after_days", comment: "Days without a new application before the authority counts as broken. NULL means the application default"
     t.index ["short_name"], name: "short_name_unique", unique: true
   end
 

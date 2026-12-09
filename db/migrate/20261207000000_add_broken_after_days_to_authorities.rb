@@ -3,6 +3,6 @@
 class AddBrokenAfterDaysToAuthorities < ActiveRecord::Migration[7.1]
   def change
     add_column :authorities, :broken_after_days, :integer,
-               comment: "Days without a new application before the authority counts as broken. NULL means the default of 14"
+               comment: "Days without a new application before the authority counts as broken. NULL means the application default"
   end
 end

@@ -8,7 +8,7 @@
 #  id                                                                                                                    :integer          not null, primary key
 #  asgs_2021                                                                                                             :string
 #  boundary                                                                                                              :geography        multipolygon, 4326
-#  broken_after_days(Days without a new application before the authority counts as broken. NULL means the default of 14) :integer
+#  broken_after_days(Days without a new application before the authority counts as broken. NULL means the application default) :integer
 #  disabled                                                                                                              :boolean          not null
 #  email                                                                                                                 :string
 #  full_name                                                                                                             :string(200)      default(""), not null
