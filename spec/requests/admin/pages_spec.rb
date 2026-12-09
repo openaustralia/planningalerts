@@ -223,6 +223,13 @@ describe "Admin pages" do
       create(:alert, address:, authority:, authority_checked_at: Time.zone.now)
     end
 
+    # Saved without validation, which skips the geocoding that would give it a location
+    def create_unplaced_alert(address)
+      alert = create(:alert, address:, authority_checked_at: Time.zone.now)
+      alert.lonlat = nil
+      alert.save!(validate: false)
+    end
+
     it "reports unchecked alerts, uncovered ones by state and postcode, and authorities with no boundary or population" do
       create(:alert, created_at: Time.zone.local(2026, 12, 1, 9, 30))
       create_checked_alert("1 Example St, Exampleton NSW 2110")
@@ -233,26 +240,25 @@ describe "Admin pages" do
       create(:authority, full_name: "Boundaryless Shire Council", morph_name: "a_scraper", state: "VIC",
                          wikidata_id: "Q12345", asgs_2021: "LGA99999")
 
-      # Codes in the wrong field are listed even with a population
-      create(:authority, full_name: "Mixed Up Shire Council", morph_name: "a_scraper", population_2021: 100,
-                         wikidata_id: "LGA11111", asgs_2021: "Q22222")
-      create(:authority, full_name: "Short Code Shire Council", morph_name: "a_scraper", population_2021: 100,
-                         wikidata_id: "Q55555", asgs_2021: "LGA1234")
-      # A code shared with another authority, even a disabled one, is listed for the active one
-      create(:authority, full_name: "Twin One Council", morph_name: "a_scraper", population_2021: 100,
-                         wikidata_id: "Q66666", asgs_2021: "LGA55555")
-      create(:authority, full_name: "Twin Two Council", disabled: true, morph_name: "a_scraper", population_2021: 100,
-                         wikidata_id: "Q77777", asgs_2021: "LGA55555")
+      # These have a boundary and population, so only their codes can get them listed
       factory = RGeo::Geographic.spherical_factory(srid: 4326)
       ring = factory.linear_ring([factory.point(0, 0), factory.point(1, 0), factory.point(1, 1), factory.point(0, 0)])
-      create(:authority, full_name: "Complete City Council", morph_name: "a_scraper", population_2021: 100,
-                         wikidata_id: "Q33333", asgs_2021: "LGA44444",
-                         boundary: factory.multi_polygon([factory.polygon(ring)]))
+      complete = { morph_name: "a_scraper", population_2021: 100, boundary: factory.multi_polygon([factory.polygon(ring)]) }
+
+      # Codes in the wrong field, or the wrong shape, are listed
+      create(:authority, full_name: "Mixed Up Shire Council", wikidata_id: "LGA11111", asgs_2021: "Q22222", **complete)
+      create(:authority, full_name: "Short Code Shire Council", wikidata_id: "Q55555", asgs_2021: "LGA1234", **complete)
+      create(:authority, full_name: "Junk Id Shire Council", wikidata_id: "Q123junk", asgs_2021: "LGA88888", **complete)
+      # A code shared with another authority, even a disabled one, is listed for the active one
+      create(:authority, full_name: "Twin One Council", wikidata_id: "Q66666", asgs_2021: "LGA55555", **complete)
+      create(:authority, full_name: "Twin Two Council", disabled: true, wikidata_id: "Q77777", asgs_2021: "LGA55555", **complete)
+      create(:authority, full_name: "Complete City Council", wikidata_id: "Q33333", asgs_2021: "LGA44444", **complete)
 
       get admin_uncovered_alerts_path
 
       expect(response.body).to include("Mixed Up Shire Council", "Wikidata ID: LGA11111 and ASGS 2021: Q22222")
       expect(response.body).to include("Short Code Shire Council", "ASGS 2021: LGA1234")
+      expect(response.body).to include("Junk Id Shire Council", "Wikidata ID: Q123junk")
       expect(response.body).to include("Twin One Council", "ASGS 2021 LGA55555 is also used by Twin Two Council")
       expect(response.body).not_to include("Complete City Council", "Wikidata ID Q66666 is also used")
       expect(response.body.scan("Twin Two Council").size).to eq 1
@@ -264,12 +270,52 @@ describe "Admin pages" do
       expect(response.body).not_to include("NSW 2000", "Example St", "Somewhere")
     end
 
+    it "reports alerts with no location by state, and leaves them out of the uncovered list" do
+      create_unplaced_alert("1 Example St, Exampleton NSW 2110")
+      create_unplaced_alert("2 Example St, Exampleton NSW 2110")
+      create_unplaced_alert("3 Sample Rd, Somewhere")
+      create_checked_alert("4 Sample Rd, Sampleville VIC 3225")
+
+      get admin_uncovered_alerts_path
+
+      expect(response.body).to include("3 of 4 active alerts", "75.0%")
+      expect(response.body).to match(%r{NSW</td>\s*<td>2<})
+      expect(response.body).to include("No state at the end of the address")
+      expect(response.body).to match(%r{VIC 3225</td>\s*<td>1<})
+      expect(response.body).not_to include("NSW 2110")
+    end
+
+    it "says when only the largest state and postcode groups are listed" do
+      stub_const("UncoveredAlertsReport::GROUP_LIMIT", 1)
+      create_checked_alert("1 Example St, Exampleton NSW 2110")
+      create_checked_alert("2 Example St, Exampleton NSW 2110")
+      create_checked_alert("3 Sample Rd, Sampleville VIC 3225")
+
+      get admin_uncovered_alerts_path
+
+      expect(response.body).to include("Showing the 1 largest of 2 state and postcode groups")
+      expect(response.body).to include("NSW 2110")
+      expect(response.body).not_to include("VIC 3225")
+    end
+
     it "is only for admins" do
       sign_in create(:confirmed_user)
 
       get admin_uncovered_alerts_path
 
       expect(response).to have_http_status(:forbidden)
+    end
+
+    %i[api_editor scraper_editor].each do |role|
+      it "refuses a #{role}, who can use the admin panel but not this report" do
+        user = create(:confirmed_user)
+        user.add_role(role)
+        sign_in user
+
+        get admin_uncovered_alerts_path
+
+        expect(response).to have_http_status(:forbidden)
+      end
     end
   end
 

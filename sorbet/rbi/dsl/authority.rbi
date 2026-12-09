@@ -312,20 +312,6 @@ class Authority
 
   module GeneratedAssociationMethods
     sig { returns(T::Array[T.untyped]) }
-    def alert_ids; end
-
-    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
-    def alert_ids=(ids); end
-
-    # This method is created by ActiveRecord on the `Authority` class because it declared `has_many :alerts`.
-    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
-    sig { returns(::Alert::PrivateCollectionProxy) }
-    def alerts; end
-
-    sig { params(value: T::Enumerable[::Alert]).void }
-    def alerts=(value); end
-
-    sig { returns(T::Array[T.untyped]) }
     def application_ids; end
 
     sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }

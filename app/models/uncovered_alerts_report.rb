@@ -8,6 +8,11 @@ class UncoveredAlertsReport
   # State and postcode from the end of an address, e.g. "NSW 2110" or "VIC, 3225"
   STATE_AND_POSTCODE_SQL = T.let("substring(address from '([A-Z]{2,3},? [0-9]{4})\\s*$')", String)
 
+  STATE_AND_POSTCODE_KEY_SQL = T.let("replace(#{STATE_AND_POSTCODE_SQL}, ',', '')".freeze, String)
+
+  # The most state and postcode groups listed
+  GROUP_LIMIT = 100
+
   CODE_FIELDS = T.let({ wikidata_id: "Wikidata ID", asgs_2021: "ASGS 2021" }.freeze, T::Hash[Symbol, String])
 
   sig { void }
@@ -20,12 +25,36 @@ class UncoveredAlertsReport
     unchecked.count
   end
 
+  sig { returns(Integer) }
+  def number_active
+    Alert.active.count
+  end
+
+  # Active alerts the geocoder could not place, so no authority can be matched
+  sig { returns(Integer) }
+  def number_without_location
+    without_location.count
+  end
+
+  sig { returns(Float) }
+  def percentage_without_location
+    total = number_active
+    total.zero? ? 0.0 : number_without_location * 100.0 / total
+  end
+
+  # State from the end of the address (nil when there isn't one) with how many alerts each has, most first
+  sig { returns(T::Array[[T.nilable(String), Integer]]) }
+  def without_location_by_state
+    state = "substring(address from '([A-Z]{2,3}),? [0-9]{4}\\s*$')"
+    without_location.group(Arel.sql(state)).order(Arel.sql("count(*) DESC, #{state}")).count.to_a
+  end
+
   sig { returns(T.nilable(ActiveSupport::TimeWithZone)) }
   def oldest_unchecked_created_at
     unchecked.minimum(:created_at)
   end
 
-  # Checked, and no active authority covers them
+  # Checked, placed on the map, and no active authority covers them
   sig { returns(Integer) }
   def number_uncovered
     uncovered.count
@@ -37,10 +66,16 @@ class UncoveredAlertsReport
     uncovered.where("#{STATE_AND_POSTCODE_SQL} IS NULL").count
   end
 
+  # How many state and postcode groups there are, to say when the table below shows only the largest
+  sig { returns(Integer) }
+  def number_of_state_and_postcode_groups
+    uncovered.where("#{STATE_AND_POSTCODE_SQL} IS NOT NULL").distinct.count(Arel.sql(STATE_AND_POSTCODE_KEY_SQL))
+  end
+
   # State and postcode with how many uncovered alerts each has, most first
   sig { params(limit: Integer).returns(T::Array[[String, Integer]]) }
-  def uncovered_by_state_and_postcode(limit: 100)
-    key = "replace(#{STATE_AND_POSTCODE_SQL}, ',', '')"
+  def uncovered_by_state_and_postcode(limit: GROUP_LIMIT)
+    key = STATE_AND_POSTCODE_KEY_SQL
     uncovered.where("#{STATE_AND_POSTCODE_SQL} IS NOT NULL")
              .group(Arel.sql(key))
              .order(Arel.sql("count(*) DESC, #{key}"))
@@ -55,7 +90,7 @@ class UncoveredAlertsReport
     # Selects boundary_missing rather than the whole boundary, which is large
     Authority.active
              .where("boundary IS NULL OR population_2021 IS NULL " \
-                    "OR (wikidata_id != '' AND wikidata_id NOT LIKE 'Q%') " \
+                    "OR (wikidata_id != '' AND wikidata_id !~ '^Q[0-9]+$') " \
                     "OR (asgs_2021 != '' AND asgs_2021 !~ '^LGA[0-9]{5}$') " \
                     "OR id IN (?)", duplicate_authority_ids)
              .select(:id, :full_name, :state, :wikidata_id, :asgs_2021, :population_2021, "boundary IS NULL AS boundary_missing")
@@ -74,12 +109,12 @@ class UncoveredAlertsReport
     blank
   end
 
-  # A Wikidata ID starts with Q (an ABS code goes in ASGS 2021). An ASGS 2021 code is LGA and 5 digits.
+  # A Wikidata ID is Q and digits (an ABS code goes in ASGS 2021). An ASGS 2021 code is LGA and 5 digits.
   # Not model validations, so imports that already have bad values are not blocked.
   sig { params(authority: Authority).returns(T::Array[String]) }
   def invalid_values(authority)
     invalid = []
-    invalid << "Wikidata ID: #{authority.wikidata_id}" if authority.wikidata_id.present? && !authority.wikidata_id.to_s.start_with?("Q")
+    invalid << "Wikidata ID: #{authority.wikidata_id}" if authority.wikidata_id.present? && !authority.wikidata_id.to_s.match?(/\AQ\d+\z/)
     invalid << "ASGS 2021: #{authority.asgs_2021}" if authority.asgs_2021.present? && !authority.asgs_2021.to_s.match?(/\ALGA\d{5}\z/)
     invalid
   end
@@ -121,7 +156,13 @@ class UncoveredAlertsReport
   end
 
   sig { returns(ActiveRecord::Relation) }
+  def without_location
+    Alert.active.where(lonlat: nil)
+  end
+
+  # Placed on the map and checked, but no active authority covers them
+  sig { returns(ActiveRecord::Relation) }
   def uncovered
-    Alert.active.where(authority_id: nil).where.not(authority_checked_at: nil)
+    Alert.active.where(authority_id: nil).where.not(authority_checked_at: nil).where.not(lonlat: nil)
   end
 end

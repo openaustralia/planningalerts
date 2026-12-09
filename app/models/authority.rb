@@ -47,31 +47,9 @@ class Authority < ApplicationRecord
   scope(:enabled, -> { where(disabled: false) })
   scope(:active, -> { where(disabled: false).where("morph_name != '' AND morph_name IS NOT NULL") })
 
-  has_many :alerts, dependent: :nullify
-
   # Alerts checked before this time need checking again (see UpdateAlertAuthoritiesService).
   # Only a change to the boundary or to whether the authority is active moves the area it covers.
   before_save :stamp_coverage_changed_at, if: :coverage_changing?
-
-  sig { void }
-  def stamp_coverage_changed_at
-    self.coverage_changed_at = Time.current
-  end
-
-  sig { returns(T::Boolean) }
-  def coverage_changing?
-    new_record? || will_save_change_to_boundary? || active_status_changing?
-  end
-
-  # Same test as the active scope: not disabled, and has a scraper
-  sig { returns(T::Boolean) }
-  def active_status_changing?
-    return false unless will_save_change_to_disabled? || will_save_change_to_morph_name?
-
-    was_active = !disabled_in_database && morph_name_in_database.present?
-    is_active = !disabled && morph_name.present?
-    was_active != is_active
-  end
 
   sig { void }
   def short_name_encoded_is_unique
@@ -212,5 +190,27 @@ class Authority < ApplicationRecord
   def alerts
     # Doing this as a sub-query so we don't send a long boundary string to the database
     Alert.active.where("ST_Covers((?), lonlat)", Authority.where(id:).limit(1).select(:boundary))
+  end
+
+  private
+
+  sig { void }
+  def stamp_coverage_changed_at
+    self.coverage_changed_at = Time.current
+  end
+
+  sig { returns(T::Boolean) }
+  def coverage_changing?
+    new_record? || will_save_change_to_boundary? || active_status_changing?
+  end
+
+  # Same test as the active scope: not disabled, and has a scraper
+  sig { returns(T::Boolean) }
+  def active_status_changing?
+    return false unless will_save_change_to_disabled? || will_save_change_to_morph_name?
+
+    was_active = !disabled_in_database && morph_name_in_database.present?
+    is_active = !disabled && morph_name.present?
+    was_active != is_active
   end
 end

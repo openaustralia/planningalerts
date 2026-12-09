@@ -30,7 +30,5 @@ expire_signup_ips:
   description: "Clear the IP addresses recorded at signup once they're older than 90 days"
 update_alert_authorities:
   cron: "every day at 5 am Australia/Sydney"
-  class: InvokeRakeTaskJob
-  args:
-    task: planningalerts:update_alert_authorities
+  class: "UpdateAlertAuthoritiesJob"
   description: "Record which active authority covers each alert that is new or whose area has changed"

@@ -14,17 +14,47 @@
     <% end %>
   </p>
 
-  <h2 style="font-size: 1.2em; margin: 3rem 0 0.5rem">Checked, but no active authority covers them</h2>
+  <h2 style="font-size: 1.2em; margin: 3rem 0 0.5rem">Alerts with no location</h2>
+  <p>
+    <%= number_with_delimiter(@report.number_without_location) %> of <%= number_with_delimiter(@report.number_active) %> active alerts
+    (<%= number_to_percentage(@report.percentage_without_location, precision: 1) %>) could not be placed on the map, so no authority can be matched.
+    They are left out of the counts below.
+  </p>
+  <% if @report.number_without_location.positive? %>
+    <table>
+      <thead>
+        <tr>
+          <th>State</th>
+          <th>Alerts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @report.without_location_by_state.each do |state, count| %>
+          <tr>
+            <td><%= state || "No state at the end of the address" %></td>
+            <td><%= number_with_delimiter(count) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <h2 style="font-size: 1.2em; margin: 3rem 0 0.5rem">Placed on the map, but no active authority covers them</h2>
   <p>
     <%= number_with_delimiter(@report.number_uncovered) %> active alerts, by the state and postcode at the end of their address.
     <% if @report.unparsed_count.positive? %>
-      A further <%= number_with_delimiter(@report.unparsed_count) %> have no state and postcode at the end of the address.
+      Of these, <%= number_with_delimiter(@report.unparsed_count) %> have no state and postcode at the end of the address.
     <% end %>
   </p>
+  <% if @report.number_of_state_and_postcode_groups > UncoveredAlertsReport::GROUP_LIMIT %>
+    <p>Showing the <%= UncoveredAlertsReport::GROUP_LIMIT %> largest of <%= number_with_delimiter(@report.number_of_state_and_postcode_groups) %> state and postcode groups.</p>
+  <% end %>
   <table>
     <thead>
-      <th>State and postcode</th>
-      <th>Alerts</th>
+      <tr>
+        <th>State and postcode</th>
+        <th>Alerts</th>
+      </tr>
     </thead>
     <tbody>
       <% @report.uncovered_by_state_and_postcode.each do |state_and_postcode, count| %>
@@ -43,12 +73,14 @@
   <% else %>
     <table>
       <thead>
-        <th>Authority</th>
-        <th>Wikidata ID</th>
-        <th>ASGS 2021</th>
-        <th>Blank</th>
-        <th>Invalid values</th>
-        <th>Duplicate codes</th>
+        <tr>
+          <th>Authority</th>
+          <th>Wikidata ID</th>
+          <th>ASGS 2021</th>
+          <th>Blank</th>
+          <th>Invalid values</th>
+          <th>Duplicate codes</th>
+        </tr>
       </thead>
       <tbody>
         <% @authorities_missing_data.each do |authority| %>
