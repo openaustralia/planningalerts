@@ -268,7 +268,13 @@ describe ApiController do
           expect(lines.first).to eq("line 6")
         end
 
-        %w[0 -1 abc].each do |value|
+        it "reads a leading zero as decimal, not octal" do
+          create(:authority, last_scraper_run_log: (1..12).map { |n| "line #{n}\n" }.join)
+
+          expect(authority_json(admin_key, last_log_lines: "010")["last_log_lines"].count).to eq(10)
+        end
+
+        %w[0 -1 abc 0x10].each do |value|
           it "ignores #{value}, as it is not a positive integer" do
             create(:authority, last_scraper_run_log: "a log")
 

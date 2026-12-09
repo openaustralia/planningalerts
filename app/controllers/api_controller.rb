@@ -229,7 +229,7 @@ class ApiController < ApplicationController
   # Positive whole numbers only, capped to limit memory and response size
   sig { returns(T.nilable(Integer)) }
   def last_log_lines
-    lines = T.let(Integer(params[:last_log_lines].to_s, exception: false), T.nilable(Integer))
+    lines = T.let(Integer(params[:last_log_lines].to_s, 10, exception: false), T.nilable(Integer))
     [lines, MAX_LOG_LINES].min if lines&.positive?
   end
 
