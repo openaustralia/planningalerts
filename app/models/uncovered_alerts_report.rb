@@ -84,6 +84,48 @@ class UncoveredAlertsReport
              .to_a
   end
 
+  sig { params(state_and_postcode: String).returns(Integer) }
+  def number_uncovered_in(state_and_postcode)
+    uncovered_in(state_and_postcode).count
+  end
+
+  # Authorities, active or not, whose boundary covers any uncovered alert in this state and postcode,
+  # with how many each covers, most first
+  sig { params(state_and_postcode: String).returns(T::Array[[Authority, Integer]]) }
+  def authorities_covering(state_and_postcode)
+    # Compares the geometry cast so the index on authorities.boundary::geometry is used
+    counts = Authority.joins("INNER JOIN alerts ON ST_Covers(authorities.boundary::geometry, alerts.lonlat::geometry)")
+                      .where(alerts: { id: uncovered_in(state_and_postcode).select(:id) })
+                      .group("authorities.id")
+                      .count
+    # Not the whole rows, which include the large boundary
+    Authority.where(id: counts.keys)
+             .select(:id, :full_name, :state, :disabled, :morph_name)
+             .map { |authority| [authority, counts.fetch(authority.id)] }
+             .sort_by { |authority, count| [-count, authority.full_name.to_s] }
+  end
+
+  # Uncovered alerts in this state and postcode outside every authority's boundary, usually because the
+  # authority for that area has no boundary loaded
+  sig { params(state_and_postcode: String).returns(Integer) }
+  def number_outside_every_boundary(state_and_postcode)
+    uncovered_in(state_and_postcode)
+      .where("NOT EXISTS (SELECT 1 FROM authorities WHERE ST_Covers(authorities.boundary::geometry, alerts.lonlat::geometry))")
+      .count
+  end
+
+  # Why an authority doesn't count as covering alerts, or "Active" when it does and the nightly check hasn't caught up
+  sig { params(authority: Authority).returns(String) }
+  def status(authority)
+    if authority.disabled
+      "Disabled"
+    elsif authority.morph_name.blank?
+      "No scraper"
+    else
+      "Active"
+    end
+  end
+
   # Alerts in an authority with no boundary always show as uncovered
   sig { returns(T::Array[Authority]) }
   def active_authorities_missing_data
@@ -164,5 +206,12 @@ class UncoveredAlertsReport
   sig { returns(ActiveRecord::Relation) }
   def uncovered
     Alert.active.where(authority_id: nil).where.not(authority_checked_at: nil).where.not(lonlat: nil)
+  end
+
+  # state_and_postcode as listed by uncovered_by_state_and_postcode, e.g. "NSW 2110"
+  sig { params(state_and_postcode: String).returns(ActiveRecord::Relation) }
+  def uncovered_in(state_and_postcode)
+    # A named bind, as the regular expression in the SQL has a "?" in it
+    uncovered.where("#{STATE_AND_POSTCODE_KEY_SQL} = :state_and_postcode", state_and_postcode:)
   end
 end

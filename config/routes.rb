@@ -121,7 +121,9 @@ Rails.application.routes.draw do
     resources :api_keys, except: %i[destroy new create]
     resources :api_usages, only: :index
     resources :background_jobs, only: :index
-    resources :uncovered_alerts, only: :index
+    resources :uncovered_alerts, only: :index do
+      get :lookup, on: :collection
+    end
     resources :test_emails, only: %i[index create]
     resources :roles, only: %i[index show]
     resources :announcements

@@ -54,13 +54,19 @@
       <tr>
         <th>State and postcode</th>
         <th>Alerts</th>
+        <th>Actions</th>
       </tr>
     </thead>
     <tbody>
       <% @report.uncovered_by_state_and_postcode.each do |state_and_postcode, count| %>
         <tr>
-          <td><%= state_and_postcode %></td>
+          <td><%= link_to state_and_postcode, google_maps_postcode_url(state_and_postcode), target: "_blank", rel: "noopener", title: "Show the postcode area on Google Maps" %></td>
           <td><%= number_with_delimiter(count) %></td>
+          <td>
+            <%= link_to "Lookup authority", lookup_admin_uncovered_alerts_path(state_and_postcode:) %>
+            |
+            <%= link_to "Search council", google_council_search_url(state_and_postcode), target: "_blank", rel: "noopener" %>
+          </td>
         </tr>
       <% end %>
     </tbody>

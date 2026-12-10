@@ -277,6 +277,9 @@ module GeneratedUrlHelpersModule
   def import_admin_authority_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def lookup_admin_uncovered_alerts_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def new_admin_announcement_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

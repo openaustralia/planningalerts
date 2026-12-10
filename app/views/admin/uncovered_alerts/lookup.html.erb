@@ -1,0 +1,44 @@
+<div class="main-content__header">
+  <h1 class="main-content__page-title">Authorities covering uncovered alerts in <%= @state_and_postcode %></h1>
+</div>
+<section class="main-content__body">
+  <p>
+    <%= pluralize(number_with_delimiter(@number_uncovered), "uncovered alert") %>
+    with <%= @state_and_postcode %> at the end of the address.
+    <%= link_to "Show the postcode area on Google Maps", google_maps_postcode_url(@state_and_postcode), target: "_blank", rel: "noopener" %>
+    or <%= link_to "search for its council", google_council_search_url(@state_and_postcode), target: "_blank", rel: "noopener" %>.
+  </p>
+
+  <% if @authorities_covering.any? %>
+    <p>These authorities' boundaries cover some of them.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Authority</th>
+          <th>Status</th>
+          <th>Alerts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @authorities_covering.each do |authority, count| %>
+          <tr>
+            <td><%= link_to "#{authority.full_name}, #{authority.state}", admin_authority_path(authority) %></td>
+            <td><%= @report.status(authority) %></td>
+            <td><%= number_with_delimiter(count) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p>An active authority here means the nightly check hasn't caught up with a change to it yet.</p>
+  <% end %>
+
+  <% if @number_outside_every_boundary.positive? %>
+    <p>
+      No authority's boundary covers <%= number_with_delimiter(@number_outside_every_boundary) %> of them.
+      The authority for that area may have no boundary loaded; see
+      <%= link_to "authorities missing a boundary", admin_uncovered_alerts_path %>.
+    </p>
+  <% end %>
+
+  <p><%= link_to "Back to alerts not covered by an authority", admin_uncovered_alerts_path %></p>
+</section>

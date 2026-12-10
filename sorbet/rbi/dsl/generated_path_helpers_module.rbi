@@ -277,6 +277,9 @@ module GeneratedPathHelpersModule
   def import_admin_authority_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def lookup_admin_uncovered_alerts_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def new_admin_announcement_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

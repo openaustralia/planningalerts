@@ -9,5 +9,10 @@ module Admin
     def index?
       user.has_role?(:admin)
     end
+
+    sig { returns(T::Boolean) }
+    def lookup?
+      index?
+    end
   end
 end

@@ -265,9 +265,75 @@ describe "Admin pages" do
       expect_working_admin_page
       expect(response.body).to include("Alerts not covered by an authority", "1 December 2026",
                                        "Boundaryless Shire Council", "Q12345", "LGA99999", "Population and Boundary")
-      expect(response.body).to match(%r{NSW 2110</td>\s*<td>2<})
-      expect(response.body).to match(%r{VIC 3225</td>\s*<td>1<})
+      expect(response.body).to match(%r{NSW 2110</a></td>\s*<td>2<})
+      expect(response.body).to match(%r{VIC 3225</a></td>\s*<td>1<})
       expect(response.body).not_to include("NSW 2000", "Example St", "Somewhere")
+    end
+
+    it "links each state and postcode to a map, a council search and the authority lookup" do
+      create_checked_alert("1 Example St, Exampleton NSW 2110")
+
+      get admin_uncovered_alerts_path
+
+      expect(response.body).to include("https://www.google.com/maps/search/?api=1&amp;query=NSW+2110+postcode%2C+Australia")
+      expect(response.body).to include("https://www.google.com/search?q=NSW+2110+postcode+local+council")
+      expect(response.body).to include(lookup_admin_uncovered_alerts_path(state_and_postcode: "NSW 2110").gsub("&", "&amp;"))
+    end
+
+    describe "authority lookup" do
+      let(:factory) { RGeo::Geographic.spherical_factory(srid: 4326) }
+
+      # A square boundary around a point
+      def boundary_around(lng, lat)
+        ring = factory.linear_ring([
+                                     factory.point(lng - 0.1, lat - 0.1), factory.point(lng + 0.1, lat - 0.1),
+                                     factory.point(lng + 0.1, lat + 0.1), factory.point(lng - 0.1, lat + 0.1),
+                                     factory.point(lng - 0.1, lat - 0.1)
+                                   ])
+        factory.multi_polygon([factory.polygon(ring)])
+      end
+
+      def create_checked_alert_at(address, lng, lat, authority: nil)
+        create(:alert, address:, authority:, authority_checked_at: Time.zone.now, lat:, lng:, lonlat: factory.point(lng, lat))
+      end
+
+      it "lists every authority whose boundary covers the uncovered alerts in that state and postcode" do
+        here = [151.15, -33.91]
+        create(:authority, full_name: "Old Exampleton Council", disabled: true, morph_name: "a_scraper", boundary: boundary_around(*here))
+        create(:authority, full_name: "Unscraped Shire Council", morph_name: "", boundary: boundary_around(*here))
+        create(:authority, full_name: "Faraway City Council", morph_name: "a_scraper", boundary: boundary_around(140.0, -30.0))
+        create_checked_alert_at("1 Example St, Exampleton NSW 2110", *here)
+        create_checked_alert_at("2 Example St, Exampleton NSW 2110", *here)
+        create_checked_alert_at("3 Example St, Exampleton NSW 2110", 120.0, -25.0)
+        create_checked_alert_at("4 Sample Rd, Sampleville VIC 3225", *here)
+        create_checked_alert_at("5 Example St, Exampleton NSW 2110", *here, authority: create(:authority))
+
+        get lookup_admin_uncovered_alerts_path(state_and_postcode: "NSW 2110")
+
+        expect_working_admin_page
+        expect(response.body).to include("NSW 2110", "3 uncovered alerts")
+        expect(response.body).to match(%r{Old Exampleton Council, NSW</a></td>\s*<td>Disabled</td>\s*<td>2<})
+        expect(response.body).to match(%r{Unscraped Shire Council, NSW</a></td>\s*<td>No scraper</td>\s*<td>2<})
+        expect(response.body).to include("No authority's boundary covers 1 of them")
+        expect(response.body).not_to include("Faraway City Council", "Example St")
+      end
+
+      it "says when no authority's boundary covers any of them" do
+        create_checked_alert_at("1 Example St, Exampleton NSW 2110", 120.0, -25.0)
+
+        get lookup_admin_uncovered_alerts_path(state_and_postcode: "NSW 2110")
+
+        expect_working_admin_page
+        expect(response.body).to include("No authority's boundary covers 1 of them")
+      end
+
+      it "is only for admins" do
+        sign_in create(:confirmed_user)
+
+        get lookup_admin_uncovered_alerts_path(state_and_postcode: "NSW 2110")
+
+        expect(response).to have_http_status(:forbidden)
+      end
     end
 
     it "reports alerts with no location by state, and leaves them out of the uncovered list" do
@@ -281,7 +347,7 @@ describe "Admin pages" do
       expect(response.body).to include("3 of 4 active alerts", "75.0%")
       expect(response.body).to match(%r{NSW</td>\s*<td>2<})
       expect(response.body).to include("No state at the end of the address")
-      expect(response.body).to match(%r{VIC 3225</td>\s*<td>1<})
+      expect(response.body).to match(%r{VIC 3225</a></td>\s*<td>1<})
       expect(response.body).not_to include("NSW 2110")
     end
 

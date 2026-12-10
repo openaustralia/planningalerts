@@ -1,7 +1,29 @@
 # frozen_string_literal: true
 
 User.create! email: "admin@example.com", password: "password"
-User.create! email: "jane@example.com", password: "password"
+jane = User.create! email: "jane@example.com", password: "password"
+
+geo = RGeo::Geographic.spherical_factory(srid: 4326)
+
+# The suburb of Marrickville in 13 points, traced from a map, so alerts there are covered. Only roughly the
+# former council area, which was larger. Clockwise from the north, as [longitude, latitude].
+marrickville_corners = [
+  [151.1600, -33.8989], # Newington Road, north
+  [151.1699, -33.9024], # Enmore Road
+  [151.1707, -33.9015], # Enmore Road
+  [151.1753, -33.9090], # Railway at Sydenham
+  [151.1588, -33.9198], # Railway near Carrington Road
+  [151.1570, -33.9234], # Tempe station
+  [151.1427, -33.9202], # Cooks River at Steel Park
+  [151.1410, -33.9129], # Wardell Road
+  [151.1434, -33.9111], # Dulwich Hill station
+  [151.1486, -33.9110], # Light rail line
+  [151.1458, -33.9088], # Challis Avenue
+  [151.1521, -33.9015], # Marrickville Park
+  [151.1572, -33.9019]  # Park Road
+]
+marrickville_ring = geo.linear_ring((marrickville_corners + [marrickville_corners.first]).map { |lng, lat| geo.point(lng, lat) })
+
 authority = Authority.create! full_name: "Marrickville Council",
                               short_name: "Marrickville",
                               state: "NSW",
@@ -9,6 +31,7 @@ authority = Authority.create! full_name: "Marrickville Council",
                               population_2021: "81489",
                               morph_name: "planningalerts-scrapers/marrickville",
                               website_url: "http://www.marrickville.nsw.gov.au",
+                              boundary: geo.multi_polygon([geo.polygon(marrickville_ring)]),
                               disabled: false
 
 CreateOrUpdateApplicationService.call(
@@ -56,6 +79,18 @@ CreateOrUpdateApplicationService.call(
     lng: 153.0238234
   }
 )
+
+# Alerts at public landmarks, not anyone's home. Locations are approximate, set here so seeding needs no geocoder.
+# Marrickville Town Hall is inside Marrickville's boundary above. The Dog on the Tuckerbox, near Gundagai, is not
+# inside any authority's boundary, so it shows on the "Alerts not covered by an authority" admin page.
+[
+  ["Marrickville Town Hall, 303 Marrickville Road, Marrickville NSW 2204", -33.9095, 151.1563],
+  ["The Dog on the Tuckerbox, 37 Annie Pyers Drive, Gundagai NSW 2722", -35.0270, 148.1230]
+].each do |address, lat, lng|
+  Alert.create! user: jane, address:, lat:, lng:, lonlat: geo.point(lng, lat), radius_meters: Alert::DEFAULT_RADIUS
+end
+# Normally run nightly. Records which authority covers each alert.
+UpdateAlertAuthoritiesService.call
 
 # Give admins the authorities API, its extra details and their documentation, as in production
 Flipper.enable_group(:authorities_api, :admins)
