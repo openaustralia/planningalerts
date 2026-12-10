@@ -220,4 +220,16 @@ module ApiHowtoHelper
     t = t.sub("22", "[key]") if key.nil?
     htmlify(t)
   end
+
+  sig { params(format: String, key: T.nilable(String), extra_params: T::Hash[Symbol, T.any(String, Integer)]).returns(String) }
+  def api_example_authorities_url(format:, key:, extra_params: {})
+    T.unsafe(self).authorities_url({ host: api_host, port: api_port, format:, key: }.merge(extra_params))
+  end
+
+  sig { params(format: String, key: T.nilable(String), extra_params: T::Hash[Symbol, T.any(String, Integer)]).returns(String) }
+  def api_example_authorities_url_html(format:, key:, extra_params: {})
+    t = api_example_authorities_url(format:, key: key || "22", extra_params:)
+    t = t.sub("22", "[key]") if key.nil?
+    htmlify(t)
+  end
 end

@@ -116,6 +116,8 @@ describe "API formats" do
   end
 
   describe "authorities" do
+    before { Flipper.enable(:authorities_api) }
+
     it "answers .json with a list of authorities" do
       get "/authorities.json", params: { key: key.value }
 

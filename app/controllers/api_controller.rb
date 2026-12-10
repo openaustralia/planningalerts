@@ -4,9 +4,12 @@
 class ApiController < ApplicationController
   extend T::Sig
 
+  MAX_LOG_LINES = 1000
+
   before_action :check_api_parameters
   before_action :require_api_key
   before_action :authenticate_bulk_api, only: %i[all date_scraped]
+  before_action :authenticate_authorities_api, only: :authorities
   before_action :log_api_call
   before_action :update_api_usage
 
@@ -20,8 +23,14 @@ class ApiController < ApplicationController
   sig { void }
   def authorities
     authorities = T.let(Authority.enabled.order(:state, :full_name), T.untyped)
+    @stats = T.let(params[:stats] == "1", T.nilable(T::Boolean))
+    @last_log_lines = T.let(last_log_lines, T.nilable(Integer))
+
     # Limit what we're loading to stop the boundary data from getting loaded
-    authorities = authorities.select(:id, :state, :short_name, :full_name, :population_2021, :updated_at, :morph_name, :scraper_authority_label, :broken_after_days)
+    columns = %i[id state short_name full_name population_2021 updated_at morph_name scraper_authority_label broken_after_days]
+    columns << :last_scraper_run_log if @last_log_lines
+    authorities = authorities.select(*columns)
+    authorities = authorities.includes(:github_issue) if @stats
 
     api_render_authorities(authorities, "Authorities")
   end
@@ -160,6 +169,7 @@ class ApiController < ApplicationController
       lat lng radius area_size
       bottom_left_lat bottom_left_lng top_right_lat top_right_lng
       count v key since_id date_scraped
+      stats last_log_lines
     ]
 
     # Parameter error checking (only do it on the API calls)
@@ -203,6 +213,24 @@ class ApiController < ApplicationController
     return if T.must(@current_api_key).bulk?
 
     render_error("no bulk api access", :unauthorized)
+  end
+
+  # Flipper decides who gets the authorities list, and separately its costlier extra details
+  sig { void }
+  def authenticate_authorities_api
+    user = T.must(@current_api_key).user
+    if !Flipper.enabled?(:authorities_api, user)
+      render_error("no authorities api access", :unauthorized)
+    elsif (params.key?(:stats) || params.key?(:last_log_lines)) && !Flipper.enabled?(:authorities_api_stats, user)
+      render_error("no authorities api stats access", :unauthorized)
+    end
+  end
+
+  # Positive whole numbers only, capped to limit memory and response size
+  sig { returns(T.nilable(Integer)) }
+  def last_log_lines
+    lines = T.let(Integer(params[:last_log_lines].to_s, 10, exception: false), T.nilable(Integer))
+    [lines, MAX_LOG_LINES].min if lines&.positive?
   end
 
   sig { void }
@@ -338,7 +366,8 @@ class ApiController < ApplicationController
     params.permit(
       :authority_id, :suburb, :state, :postcode, :radius, :area_size,
       :lat, :lng, :bottom_left_lat, :bottom_left_lng, :top_right_lat,
-      :top_right_lng, :date_scraped, :since_id, :key, :count, :page, :v
+      :top_right_lng, :date_scraped, :since_id, :key, :count, :page, :v,
+      :stats, :last_log_lines
     )
   end
 end

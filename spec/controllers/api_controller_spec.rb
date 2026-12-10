@@ -60,9 +60,31 @@ describe ApiController do
   let(:key) { create(:api_key) }
 
   describe "#authorities" do
+    before { Flipper.enable(:authorities_api) }
+
     it_behaves_like "an authenticated API" do
       let(:method) { :authorities }
       let(:params) { { format: "json" } }
+    end
+
+    it "refuses a key whose owner does not have authorities_api" do
+      Flipper.disable(:authorities_api)
+
+      get :authorities, params: { key: key.value, format: "json" }
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.body).to eq('{"error":"no authorities api access"}')
+    end
+
+    it "allows a key whose owner is in a group with authorities_api" do
+      Flipper.disable(:authorities_api)
+      Flipper.enable_group(:authorities_api, :scraper_editors)
+      user = create(:confirmed_user)
+      user.add_role(:scraper_editor)
+
+      get :authorities, params: { key: create(:api_key, user:).value, format: "json" }
+
+      expect(response).to have_http_status(:ok)
     end
 
     it "returns list of enabled authorities ordered by state and name" do
@@ -100,6 +122,171 @@ describe ApiController do
           "population_2021",
           "broken"
         )
+      end
+    end
+
+    describe "stats and log lines" do
+      before { Flipper.enable_group(:authorities_api_stats, :admins) }
+
+      let(:admin_key) do
+        user = create(:confirmed_user)
+        user.add_role(:admin)
+        create(:api_key, user:)
+      end
+
+      let(:stats_fields) do
+        %w[
+          last_application_scraped_at last_application_updated_at last_application_received_on
+          first_application_scraped_at week_count month_count total_count median_per_week github_issue
+        ]
+      end
+
+      def authority_json(api_key, extra_params = {})
+        get :authorities, params: { key: api_key.value, format: "json" }.merge(extra_params)
+        expect(response).to have_http_status(:ok)
+        response.parsed_body.first["authority"]
+      end
+
+      it "leaves the response unchanged without either param" do
+        create(:authority, last_scraper_run_log: "a log")
+
+        expect(authority_json(admin_key).keys).to contain_exactly(
+          "id", "state", "full_name", "short_name", "slug", "morph_name",
+          "scraper_authority_label", "population_2021", "broken", "broken_after_days"
+        )
+      end
+
+      [{ stats: "1" }, { last_log_lines: "10" }].each do |extra_params|
+        it "refuses #{extra_params.keys.first} for a key whose owner does not have authorities_api_stats" do
+          create(:authority)
+
+          get :authorities, params: { key: key.value, format: "json" }.merge(extra_params)
+
+          expect(response).to have_http_status(:unauthorized)
+          expect(response.body).to eq('{"error":"no authorities api stats access"}')
+        end
+      end
+
+      describe "stats=1" do
+        around do |example|
+          # A Wednesday, at midday so no application falls near a day boundary
+          Timecop.freeze(Time.utc(2026, 12, 9, 12)) { example.run }
+        end
+
+        it "adds the stats for each authority" do
+          authority = create(:authority)
+          # Weeks start on Sunday. Week of 25 Oct has 1, weeks of 1 to 22 Nov have 0,
+          # week of 29 Nov has 2 and week of 6 Dec has 2, so the median of non-empty weeks is 2
+          oldest = create(:application, authority:, council_reference: "1", date_scraped: 40.days.ago)
+          create(:application, authority:, council_reference: "2", date_scraped: 10.days.ago, date_received: 3.days.ago.to_date)
+          create(:application, authority:, council_reference: "3", date_scraped: 9.days.ago)
+          create(:application, authority:, council_reference: "4", date_scraped: 2.days.ago, date_received: 20.days.ago.to_date)
+          create(:application, authority:, council_reference: "5", date_scraped: 1.day.ago)
+          oldest.update!(date_scraped: 1.hour.ago)
+          GithubIssue.create!(authority:, github_repo: "planningalerts-scrapers/example", github_number: 42)
+
+          json = authority_json(admin_key, stats: "1")
+
+          expect(json.slice(*stats_fields)).to eq(
+            "last_application_scraped_at" => 1.day.ago.as_json,
+            "last_application_updated_at" => 1.hour.ago.as_json,
+            "last_application_received_on" => 3.days.ago.to_date.as_json,
+            "first_application_scraped_at" => 40.days.ago.as_json,
+            "week_count" => 2,
+            "month_count" => 4,
+            "total_count" => 5,
+            "median_per_week" => 2,
+            "github_issue" => { "github_repo" => "planningalerts-scrapers/example", "github_number" => 42 }
+          )
+        end
+
+        it "returns nulls and zero counts for an authority with no applications" do
+          create(:authority)
+
+          json = authority_json(admin_key, stats: "1")
+
+          expect(json.slice(*stats_fields)).to eq(
+            "last_application_scraped_at" => nil,
+            "last_application_updated_at" => nil,
+            "last_application_received_on" => nil,
+            "first_application_scraped_at" => nil,
+            "week_count" => 0,
+            "month_count" => 0,
+            "total_count" => 0,
+            "median_per_week" => nil,
+            "github_issue" => nil
+          )
+        end
+
+        it "does not add the log lines" do
+          create(:authority, last_scraper_run_log: "a log")
+
+          expect(authority_json(admin_key, stats: "1")).not_to have_key("last_log_lines")
+        end
+      end
+
+      describe "last_log_lines" do
+        it "adds the last N lines of the scraper log, without their line endings" do
+          create(:authority, last_scraper_run_log: "line 1\nline 2\nline 3\n")
+
+          expect(authority_json(admin_key, last_log_lines: "2")["last_log_lines"]).to eq(["line 2", "line 3"])
+        end
+
+        it "removes Windows line endings too" do
+          create(:authority, last_scraper_run_log: "line 1\r\nline 2\r\n")
+
+          expect(authority_json(admin_key, last_log_lines: "10")["last_log_lines"]).to eq(["line 1", "line 2"])
+        end
+
+        it "adds the whole log when it is shorter than N lines" do
+          create(:authority, last_scraper_run_log: "line 1\nline 2")
+
+          expect(authority_json(admin_key, last_log_lines: "10")["last_log_lines"]).to eq(["line 1", "line 2"])
+        end
+
+        it "returns an empty list when the log is empty" do
+          create(:authority, last_scraper_run_log: "")
+
+          expect(authority_json(admin_key, last_log_lines: "10")["last_log_lines"]).to eq([])
+        end
+
+        it "returns null when there is no log" do
+          create(:authority, last_scraper_run_log: nil)
+
+          json = authority_json(admin_key, last_log_lines: "10")
+
+          expect(json).to have_key("last_log_lines")
+          expect(json["last_log_lines"]).to be_nil
+        end
+
+        it "returns at most 1000 lines" do
+          create(:authority, last_scraper_run_log: (1..1005).map { |n| "line #{n}\n" }.join)
+
+          lines = authority_json(admin_key, last_log_lines: "2000")["last_log_lines"]
+
+          expect(lines.count).to eq(1000)
+          expect(lines.first).to eq("line 6")
+        end
+
+        it "reads a leading zero as decimal, not octal" do
+          create(:authority, last_scraper_run_log: (1..12).map { |n| "line #{n}\n" }.join)
+
+          expect(authority_json(admin_key, last_log_lines: "010")["last_log_lines"].count).to eq(10)
+        end
+
+        %w[0 -1 abc 0x10].each do |value|
+          it "ignores #{value}, as it is not a positive integer" do
+            create(:authority, last_scraper_run_log: "a log")
+
+            expect(authority_json(admin_key, last_log_lines: value)).not_to have_key("last_log_lines")
+          end
+        end
+
+        it "does not add the stats" do
+          create(:authority, last_scraper_run_log: "a log")
+
+          expect(authority_json(admin_key, last_log_lines: "10").keys).not_to include(*stats_fields)
+        end
       end
     end
   end

@@ -17,6 +17,7 @@ describe "API daily limit" do
 
   before do
     allow(LogApiCallService).to receive(:call)
+    Flipper.enable(:authorities_api)
     host! "api.planningalerts.org.au"
   end
 

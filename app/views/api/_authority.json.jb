@@ -1,17 +1,36 @@
 # typed: strict
 # frozen_string_literal: true
 
-{
-  authority: {
-    id: authority.id,
-    state: authority.state,
-    full_name: authority.full_name,
-    short_name: authority.short_name,
-    slug: authority.short_name_encoded,
-    morph_name: authority.morph_name,
-    scraper_authority_label: authority.scraper_authority_label,
-    population_2021: authority.population_2021,
-    broken: authority.broken?,
-    broken_after_days: authority.broken_after_days_or_default
-  }
+result = {
+  id: authority.id,
+  state: authority.state,
+  full_name: authority.full_name,
+  short_name: authority.short_name,
+  slug: authority.short_name_encoded,
+  morph_name: authority.morph_name,
+  scraper_authority_label: authority.scraper_authority_label,
+  population_2021: authority.population_2021,
+  broken: authority.broken?,
+  broken_after_days: authority.broken_after_days_or_default
 }
+
+if @stats
+  applications = authority.applications
+  first_application_scraped_at = authority.earliest_date
+  result.merge!(
+    last_application_scraped_at: authority.date_last_new_application_scraped,
+    last_application_updated_at: applications.maximum(:date_scraped),
+    last_application_received_on: applications.maximum(:date_received),
+    first_application_scraped_at:,
+    week_count: applications.where(first_date_scraped: 1.week.ago..).count,
+    month_count: applications.where(first_date_scraped: 1.month.ago..).count,
+    total_count: applications.count,
+    # The median raises for an authority with no applications
+    median_per_week: (authority.median_new_applications_per_week if first_application_scraped_at),
+    github_issue: authority.github_issue&.slice(:github_repo, :github_number)
+  )
+end
+
+result[:last_log_lines] = authority.last_scraper_run_log&.lines(chomp: true)&.last(@last_log_lines) if @last_log_lines
+
+{ authority: result }

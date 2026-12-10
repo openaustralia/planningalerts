@@ -157,6 +157,7 @@
         <% end %>
       <% end %>
     </section>
+    <%= render "api_authorities" if Flipper.enabled?(:authorities_api, current_user) %>
     <p class="mt-12 mb-8 text-xl text-navy">
       * Bulk API calls are available as an option in the <%= pa_link_to "Premium Plan", api_howto_path(anchor: "plans") %>.
     </p>
