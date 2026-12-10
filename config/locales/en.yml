@@ -32,6 +32,11 @@
 en:
   altcha:
     failed: "We couldn't check that you're a person. Please reload the page and try again."
+  helpers:
+    label:
+      authority:
+        comments: Total
+        short_name_encoded: Slug
   activerecord:
     errors:
       write_during_maintenance_mode: "PlanningAlerts is currently in read-only maintenance mode. Please try again later."
