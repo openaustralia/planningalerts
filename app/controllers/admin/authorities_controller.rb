@@ -53,6 +53,13 @@ module Admin
       @dashboard ||= T.let(AuthorityDashboard.new(broken: broken_filter?), T.nilable(AuthorityDashboard))
     end
 
+    # The broken filter sorts by what affects the most people, which the
+    # newest-first default would otherwise replace
+    sig { returns(T.nilable(Symbol)) }
+    def default_sorting_attribute
+      broken_filter? ? nil : super
+    end
+
     sig { returns(T::Boolean) }
     def broken_filter?
       params[:search].to_s.split.any? { |word| word.start_with?("broken:") }

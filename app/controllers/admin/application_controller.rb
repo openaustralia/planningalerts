@@ -35,6 +35,18 @@ module Admin
       [:admin]
     end
 
+    # Newest first, so new entries are at the top of the first page.
+    # Clicking a column heading still sorts by that column.
+    sig { returns(T.nilable(Symbol)) }
+    def default_sorting_attribute
+      :id
+    end
+
+    sig { returns(Symbol) }
+    def default_sorting_direction
+      :desc
+    end
+
     # Override this value to specify the number of elements to display at a time
     # on index pages. Defaults to 20.
     # def records_per_page

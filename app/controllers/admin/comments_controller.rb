@@ -47,16 +47,6 @@ module Admin
     # See https://administrate-prototype.herokuapp.com/customizing_controller_actions
     # for more information
 
-    sig { returns(Symbol) }
-    def default_sorting_attribute
-      :created_at
-    end
-
-    sig { returns(Symbol) }
-    def default_sorting_direction
-      :desc
-    end
-
     sig { void }
     def resend
       comment = Comment.find(T.cast(params[:id], String))
