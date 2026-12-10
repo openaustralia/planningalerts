@@ -21,7 +21,7 @@ class ApiController < ApplicationController
   def authorities
     authorities = T.let(Authority.enabled.order(:state, :full_name), T.untyped)
     # Limit what we're loading to stop the boundary data from getting loaded
-    authorities = authorities.select(:id, :state, :short_name, :full_name, :population_2021, :updated_at, :morph_name, :scraper_authority_label)
+    authorities = authorities.select(:id, :state, :short_name, :full_name, :population_2021, :updated_at, :morph_name, :scraper_authority_label, :broken_after_days)
 
     api_render_authorities(authorities, "Authorities")
   end

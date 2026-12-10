@@ -1,0 +1,9 @@
+<div class="field-unit__label">
+  <%= f.label field.attribute %>
+</div>
+<div class="field-unit__field">
+  <%= f.number_field field.attribute, step: 1, min: 1, max: field.max_days, placeholder: field.default_days %>
+</div>
+<div class="field-unit__hint">
+  <%= t("fields.broken_after_days_field.hint", default_days: field.default_days, max_days: field.max_days) %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_11_02_035622) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_07_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
   enable_extension "postgis"
@@ -84,6 +84,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_02_035622) do
     t.integer "user_id", null: false
     t.geography "lonlat", limit: {:srid=>4326, :type=>"st_point", :geographic=>true}
     t.string "signup_ip", comment: "IP the alert was created from. Nulled out by ExpireSignupIpsJob after 90 days"
+    t.integer "authority_id"
+    t.datetime "authority_checked_at", precision: nil
+    t.index ["authority_id"], name: "index_alerts_on_authority_id"
     t.index ["lonlat"], name: "index_alerts_on_lonlat", using: :gist
     t.index ["user_id", "address"], name: "index_alerts_on_user_id_and_address_active", unique: true, where: "(unsubscribed = false)"
     t.index ["user_id"], name: "fk_rails_d4053234e7"
@@ -216,6 +219,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_02_035622) do
     t.integer "population_2021"
     t.string "asgs_2021"
     t.geography "boundary", limit: {:srid=>4326, :type=>"multi_polygon", :geographic=>true}
+    t.datetime "coverage_changed_at", precision: nil
+    t.integer "broken_after_days", comment: "Days without a new application before the authority counts as broken. NULL means the application default"
+    t.index "((boundary)::geometry)", name: "index_authorities_on_boundary_geometry", using: :gist
     t.index ["short_name"], name: "short_name_unique", unique: true
   end
 
@@ -380,6 +386,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_02_035622) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "alerts", "authorities", on_delete: :nullify
   add_foreign_key "alerts", "users"
   add_foreign_key "api_keys", "users"
   add_foreign_key "application_redirects", "applications", column: "redirect_application_id"

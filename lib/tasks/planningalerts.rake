@@ -92,6 +92,11 @@ namespace :planningalerts do
     end
   end
 
+  desc "Record which active authority covers each active alert that is new or whose area has changed (#2398)"
+  task update_alert_authorities: :environment do
+    puts "Checked #{UpdateAlertAuthoritiesService.call} alerts"
+  end
+
   desc "Read shapefile"
   task read_shapefile: :environment do
     require "open-uri"

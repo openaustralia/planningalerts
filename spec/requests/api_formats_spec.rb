@@ -129,6 +129,20 @@ describe "API formats" do
       expect(response).to have_http_status(:ok)
       expect(json).to include("authority" => hash_including("full_name" => "Exampleton City Council"))
     end
+
+    it "includes the default broken_after_days of 14" do
+      get "/authorities.json", params: { key: key.value }
+
+      expect(json).to include("authority" => hash_including("broken_after_days" => 14))
+    end
+
+    it "includes an overridden broken_after_days of 33" do
+      authority.update!(broken_after_days: 33)
+
+      get "/authorities.json", params: { key: key.value }
+
+      expect(json).to include("authority" => hash_including("broken_after_days" => 33))
+    end
   end
 
   describe "errors" do

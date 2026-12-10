@@ -109,6 +109,10 @@ en:
         subject: "PlanningAlerts: Activate your account"
       already_activated:
         subject: "PlanningAlerts: Activate your account"
+  fields:
+    broken_after_days_field:
+      # Not under administrate.field_hints, as Administrate can't fill in the numbers
+      hint: "Days without a new application before this authority shows as possibly broken. Leave blank for the default of %{default_days}. Accepts 1 through %{max_days}. Suggest initially trying 35 for 1 application a week, 21 for 2, adjust as needed."
   administrate:
     field_hints:
       user:

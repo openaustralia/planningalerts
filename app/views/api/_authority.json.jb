@@ -11,6 +11,7 @@
     morph_name: authority.morph_name,
     scraper_authority_label: authority.scraper_authority_label,
     population_2021: authority.population_2021,
-    broken: authority.broken?
+    broken: authority.broken?,
+    broken_after_days: authority.broken_after_days_or_default
   }
 }

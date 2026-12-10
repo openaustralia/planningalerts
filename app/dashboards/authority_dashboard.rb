@@ -16,6 +16,7 @@ class AuthorityDashboard < Administrate::BaseDashboard
     id: Field::Number,
     applications: Field::HasMany,
     asgs_2021: Field::String,
+    broken_after_days: BrokenAfterDaysField,
     comments: Field::HasMany,
     disabled: YesNoBooleanField,
     email: Field::String,
@@ -49,7 +50,7 @@ class AuthorityDashboard < Administrate::BaseDashboard
     {
       "Name" => %i[full_name short_name],
       "Details" => %i[state email wikidata_id website_url population_2021 asgs_2021],
-      "Scraping" => %i[morph_name scraper_authority_label disabled last_scraper_run_log],
+      "Scraping" => %i[morph_name scraper_authority_label disabled broken_after_days last_scraper_run_log],
       "History" => %i[versions]
     }.freeze, T::Hash[String, T::Array[Symbol]]
   )
@@ -61,7 +62,7 @@ class AuthorityDashboard < Administrate::BaseDashboard
     {
       "Name" => %i[full_name short_name],
       "Details" => %i[state email wikidata_id website_url population_2021],
-      "Scraping" => %i[morph_name scraper_authority_label disabled]
+      "Scraping" => %i[morph_name scraper_authority_label disabled broken_after_days]
     }.freeze, T::Hash[String, T::Array[Symbol]]
   )
 
@@ -69,7 +70,7 @@ class AuthorityDashboard < Administrate::BaseDashboard
     {
       "" => %i[full_name],
       "Details" => %i[state email wikidata_id website_url population_2021],
-      "Scraping" => %i[morph_name scraper_authority_label disabled]
+      "Scraping" => %i[morph_name scraper_authority_label disabled broken_after_days]
     }.freeze, T::Hash[String, T::Array[Symbol]]
   )
 

@@ -28,3 +28,7 @@ expire_signup_ips:
   cron: "every day at 4:30 am Australia/Sydney"
   class: "ExpireSignupIpsJob"
   description: "Clear the IP addresses recorded at signup once they're older than 90 days"
+update_alert_authorities:
+  cron: "every day at 5 am Australia/Sydney"
+  class: "UpdateAlertAuthoritiesJob"
+  description: "Record which active authority covers each alert that is new or whose area has changed"
