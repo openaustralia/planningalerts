@@ -50,6 +50,14 @@ describe "Admin index filters" do
     it "filters to active ones with no Wikidata id" do
       expect_filtered(admin_authorities_path, "empty_wikidata", shows: "Unlinked Council", hides: "Active Council")
     end
+
+    describe "by whether the scraper works" do
+      before { create(:geocoded_application, authority: Authority.find_by!(full_name: "Active Council"), date_scraped: 1.day.ago) }
+
+      it("filters to broken") { expect_filtered(admin_authorities_path, "broken", shows: "Unlinked Council", hides: "Active Council") }
+      it("filters to working") { expect_filtered(admin_authorities_path, "working", shows: "Active Council", hides: "Unlinked Council") }
+      it("leaves disabled out of broken") { expect_filtered(admin_authorities_path, "broken", shows: "Unlinked Council", hides: "Disabled Council") }
+    end
   end
 
   describe "alerts" do

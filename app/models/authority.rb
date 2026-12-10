@@ -46,6 +46,27 @@ class Authority < ApplicationRecord
 
   scope(:enabled, -> { where(disabled: false) })
   scope(:active, -> { where(disabled: false).where("morph_name != '' AND morph_name IS NOT NULL") })
+  # Active authorities split by the same rule as #broken?
+  scope(:broken, -> { active.where.not(recent_application_condition) })
+  scope(:working, -> { active.where(recent_application_condition) })
+  # Adds alert_count (active alerts linked to the authority) and last_new_application_at
+  scope(:with_alert_count_and_last_new_application, lambda {
+    select(
+      "authorities.*",
+      "(SELECT COUNT(*) FROM alerts WHERE alerts.authority_id = authorities.id AND NOT alerts.unsubscribed) AS alert_count",
+      "(SELECT MAX(first_date_scraped) FROM applications WHERE applications.authority_id = authorities.id) AS last_new_application_at"
+    )
+  })
+
+  sig { returns(T::Array[T.untyped]) }
+  def self.recent_application_condition
+    [
+      "EXISTS (SELECT 1 FROM applications WHERE applications.authority_id = authorities.id " \
+      "AND applications.first_date_scraped >= CAST(? AS timestamp) - make_interval(days => COALESCE(authorities.broken_after_days, ?)))",
+      Time.current,
+      DEFAULT_BROKEN_AFTER_DAYS
+    ]
+  end
 
   # Alerts checked before this time need checking again (see UpdateAlertAuthoritiesService).
   # Only a change to the boundary or to whether the authority is active moves the area it covers.

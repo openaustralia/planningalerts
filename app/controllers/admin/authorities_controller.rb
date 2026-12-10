@@ -47,6 +47,17 @@ module Admin
     # See https://administrate-prototype.herokuapp.com/customizing_controller_actions
     # for more information
 
+    # The broken filter loads extra columns, so its list shows them
+    sig { returns(AuthorityDashboard) }
+    def dashboard
+      @dashboard ||= T.let(AuthorityDashboard.new(broken: broken_filter?), T.nilable(AuthorityDashboard))
+    end
+
+    sig { returns(T::Boolean) }
+    def broken_filter?
+      params[:search].to_s.split.any? { |word| word.start_with?("broken:") }
+    end
+
     sig { void }
     def import
       authority = Authority.find(T.cast(params[:id], String))

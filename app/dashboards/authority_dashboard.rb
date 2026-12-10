@@ -14,6 +14,9 @@ class AuthorityDashboard < Administrate::BaseDashboard
   # on pages throughout the dashboard.
   ATTRIBUTE_TYPES = T.let({
     id: Field::Number,
+    # Only loaded by the broken filter (see BROKEN_COLLECTION_ATTRIBUTES)
+    alert_count: Field::Number,
+    last_new_application_at: LastNewApplicationField,
     applications: ApplicationCountsField,
     asgs_2021: Field::String,
     broken_after_days: BrokenAfterDaysField,
@@ -44,6 +47,27 @@ class AuthorityDashboard < Administrate::BaseDashboard
     state
     email
   ].freeze, T::Array[Symbol])
+
+  # The list filtered to broken, with what helps decide which to fix first
+  BROKEN_COLLECTION_ATTRIBUTES = T.let(%i[
+    full_name
+    state
+    email
+    alert_count
+    population_2021
+    last_new_application_at
+  ].freeze, T::Array[Symbol])
+
+  sig { params(broken: T::Boolean).void }
+  def initialize(broken: false)
+    super()
+    @broken = broken
+  end
+
+  sig { returns(T::Array[Symbol]) }
+  def collection_attributes
+    @broken ? BROKEN_COLLECTION_ATTRIBUTES : super
+  end
 
   # SHOW_PAGE_ATTRIBUTES
   # an array of attributes that will be displayed on the model's show page.
@@ -89,6 +113,12 @@ class AuthorityDashboard < Administrate::BaseDashboard
   COLLECTION_FILTERS = T.let({
     active: ->(resources) { resources.active },
     disabled: ->(resources) { resources.where(disabled: true) },
+    # The ones affecting the most people first
+    broken: lambda { |resources|
+      resources.broken.with_alert_count_and_last_new_application
+               .order(Arel.sql("alert_count DESC, population_2021 DESC NULLS LAST, authorities.id"))
+    },
+    working: ->(resources) { resources.working },
     # TODO: #2168 This is only needed temporarily while we're filling out the data. Get rid of it when we can.
     empty_wikidata: ->(resources) { resources.active.where(wikidata_id: nil) }
   }.freeze, T::Hash[Symbol, T.untyped])
