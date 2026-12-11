@@ -64,6 +64,13 @@
     If something isn't right with the scraper or the data coming in then you could do one or several of the following:
   </p>
   <%= render BulletListComponent.new do |c| %>
+    <% if current_user&.has_role?(:admin) %>
+      <%= c.with_item do %>
+        <%= pa_link_to "View", admin_authority_path(@authority) %>
+        or <%= pa_link_to "edit", edit_admin_authority_path(@authority) %>
+        the administration entry
+      <% end %>
+    <% end %>
     <%= c.with_item do %>
       <%= pa_link_to "Report or view scraper issues", github_issues_url %>
     <% end %>
