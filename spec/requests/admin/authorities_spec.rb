@@ -46,8 +46,10 @@ describe "Admin authority list" do
       expect(shown).to include(%(<a href="https://github.com/planningalerts-scrapers/issues/issues/123">#123</a>))
     end
 
-    it "shows the page with no GitHub issue" do
-      expect(shown).to include("Logan")
+    it "leaves the GitHub issue blank when there isn't one" do
+      issue = Nokogiri::HTML(shown).at_css("dt#github_issue + dd")
+      expect(response).to have_http_status(:ok)
+      expect(issue.inner_html.strip).to be_empty
     end
   end
 end
