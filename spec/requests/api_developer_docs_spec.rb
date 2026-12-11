@@ -18,6 +18,7 @@ describe "API developer documentation for the authorities API" do
     get api_developer_path
 
     expect(response.body).to include("List of authorities")
+    expect(response.body).to include("has_boundary")
     expect(response.body).to include("last_log_lines")
   end
 
@@ -43,5 +44,27 @@ describe "API developer documentation for the authorities API" do
     get api_developer_path
 
     expect(response.body).not_to include("List of authorities")
+  end
+
+  describe "uncovered alerts" do
+    before { Flipper.enable_group(:authorities_api_uncovered_alerts, :admins) }
+
+    it "documents it for someone with authorities_api_uncovered_alerts, with an example on the API hostname" do
+      key = create(:api_key, user: admin)
+      sign_in admin
+
+      get api_developer_path
+
+      expect(response.body).to include("Alerts not covered by an authority")
+      expect(response.body).to include("href=\"http://api.planningalerts.org.au/authorities/uncovered_alerts.json?key=#{key.value}\"")
+    end
+
+    it "leaves it out for someone without authorities_api_uncovered_alerts" do
+      sign_in create(:confirmed_user)
+
+      get api_developer_path
+
+      expect(response.body).not_to include("Alerts not covered by an authority")
+    end
   end
 end

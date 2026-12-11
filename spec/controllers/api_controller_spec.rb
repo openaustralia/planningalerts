@@ -152,7 +152,8 @@ describe ApiController do
 
         expect(authority_json(admin_key).keys).to contain_exactly(
           "id", "state", "full_name", "short_name", "slug", "morph_name",
-          "scraper_authority_label", "population_2021", "broken", "broken_after_days"
+          "scraper_authority_label", "population_2021", "broken", "broken_after_days",
+          "wikidata_id", "asgs_2021", "has_boundary"
         )
       end
 

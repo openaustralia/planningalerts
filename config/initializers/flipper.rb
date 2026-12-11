@@ -47,7 +47,10 @@ Flipper::UI.configure do |config|
                            "so enable it for a group such as admins. Off for everyone else, who get a 401",
       "authorities_api_stats" => "Allow the stats=1 and last_log_lines=N params on the /authorities API " \
                                  "(#2407), used by Plannies Mate, and show their documentation. Costly to " \
-                                 "calculate, so enable it for a group such as admins rather than everyone"
+                                 "calculate, so enable it for a group such as admins rather than everyone",
+      "authorities_api_uncovered_alerts" => "Allow the /authorities/uncovered_alerts API (#2423), the admin " \
+                                            "uncovered alerts report as counts, used by Plannies Mate, and " \
+                                            "show its documentation. The actor is the owner of the API key"
     }
   end
 

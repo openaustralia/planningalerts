@@ -10,6 +10,10 @@ result = {
   morph_name: authority.morph_name,
   scraper_authority_label: authority.scraper_authority_label,
   population_2021: authority.population_2021,
+  wikidata_id: authority.wikidata_id,
+  asgs_2021: authority.asgs_2021,
+  # Selected instead of the boundary itself, which is large
+  has_boundary: authority[:has_boundary],
   broken: authority.broken?,
   broken_after_days: authority.broken_after_days_or_default
 }
