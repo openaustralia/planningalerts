@@ -15,6 +15,8 @@ class UncoveredAlertsReport
 
   CODE_FIELDS = T.let({ wikidata_id: "Wikidata ID", asgs_2021: "ASGS 2021" }.freeze, T::Hash[Symbol, String])
 
+  FIELD_LABELS = T.let(CODE_FIELDS.merge(population_2021: "Population", boundary: "Boundary").freeze, T::Hash[Symbol, String])
+
   sig { void }
   def initialize
     @authorities_by_code = T.let(nil, T.nilable(T::Hash[[Symbol, String], T::Array[[Integer, String]]]))
@@ -98,36 +100,53 @@ class UncoveredAlertsReport
              .to_a
   end
 
-  # Names of the fields the Wikidata and shapefile tasks fill in that are blank for this authority
+  # The fields the Wikidata and shapefile tasks fill in that are blank for this authority
+  sig { params(authority: Authority).returns(T::Array[Symbol]) }
+  def blank_field_names(authority)
+    blank = []
+    blank << :wikidata_id if authority.wikidata_id.blank?
+    blank << :asgs_2021 if authority.asgs_2021.blank?
+    blank << :population_2021 if authority.population_2021.nil?
+    blank << :boundary if authority[:boundary_missing]
+    blank
+  end
+
   sig { params(authority: Authority).returns(T::Array[String]) }
   def blank_fields(authority)
-    blank = []
-    blank << "Wikidata ID" if authority.wikidata_id.blank?
-    blank << "ASGS 2021" if authority.asgs_2021.blank?
-    blank << "Population" if authority.population_2021.nil?
-    blank << "Boundary" if authority[:boundary_missing]
-    blank
+    blank_field_names(authority).map { |field| FIELD_LABELS.fetch(field) }
   end
 
   # A Wikidata ID is Q and digits (an ABS code goes in ASGS 2021). An ASGS 2021 code is LGA and 5 digits.
   # Not model validations, so imports that already have bad values are not blocked.
-  sig { params(authority: Authority).returns(T::Array[String]) }
-  def invalid_values(authority)
+  sig { params(authority: Authority).returns(T::Array[Symbol]) }
+  def invalid_field_names(authority)
     invalid = []
-    invalid << "Wikidata ID: #{authority.wikidata_id}" if authority.wikidata_id.present? && !authority.wikidata_id.to_s.match?(/\AQ\d+\z/)
-    invalid << "ASGS 2021: #{authority.asgs_2021}" if authority.asgs_2021.present? && !authority.asgs_2021.to_s.match?(/\ALGA\d{5}\z/)
+    invalid << :wikidata_id if authority.wikidata_id.present? && !authority.wikidata_id.to_s.match?(/\AQ\d+\z/)
+    invalid << :asgs_2021 if authority.asgs_2021.present? && !authority.asgs_2021.to_s.match?(/\ALGA\d{5}\z/)
     invalid
   end
 
-  # Which other authorities, active or not, have the same code. The boundary task uses the first it finds.
   sig { params(authority: Authority).returns(T::Array[String]) }
-  def duplicate_codes(authority)
-    CODE_FIELDS.filter_map do |field, label|
+  def invalid_values(authority)
+    invalid_field_names(authority).map { |field| "#{FIELD_LABELS.fetch(field)}: #{authority[field]}" }
+  end
+
+  # For each code, the other authorities, active or not, with the same one. The boundary task uses the first it finds.
+  sig { params(authority: Authority).returns(T::Hash[Symbol, T::Array[[Integer, String]]]) }
+  def others_with_same_code(authority)
+    CODE_FIELDS.keys.each_with_object({}) do |field, result|
       value = authority[field]
       next if value.blank?
 
-      others = authorities_by_code.fetch([field, value], []).reject { |id, _| id == authority.id }.map(&:last)
-      "#{label} #{value} is also used by #{others.to_sentence}" if others.any?
+      others = authorities_by_code.fetch([field, value], []).reject { |id, _| id == authority.id }
+      result[field] = others if others.any?
+    end
+  end
+
+  sig { params(authority: Authority).returns(T::Array[String]) }
+  def duplicate_codes(authority)
+    others_with_same_code(authority).map do |field, others|
+      "#{CODE_FIELDS.fetch(field)} #{authority[field]} is also used by #{others.map(&:last).to_sentence}"
     end
   end
 

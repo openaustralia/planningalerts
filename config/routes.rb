@@ -43,6 +43,7 @@ Rails.application.routes.draw do
   # Route API separately, only on API hostnames, and first so they can 404 everything after it
   scope format: true, constraints: { host: ApiHostConstraint } do
     get "authorities" => "api#authorities", as: nil
+    get "authorities/uncovered_alerts" => "api#uncovered_alerts", as: nil
     get "authorities/:authority_id/applications" => "api#authority", as: nil
     get "applications" => "api#suburb_postcode", as: nil,
         constraints: QueryParamsPresentConstraint.new(:postcode)
@@ -81,7 +82,8 @@ Rails.application.routes.draw do
 
   # Elsewhere API paths are not found, rather than falling through to web pages
   scope format: true do
-    get "authorities", "authorities/:authority_id/applications", "applications", to: not_found, as: nil
+    get "authorities", "authorities/uncovered_alerts", "authorities/:authority_id/applications", "applications",
+        to: not_found, as: nil
   end
 
   namespace :admin do

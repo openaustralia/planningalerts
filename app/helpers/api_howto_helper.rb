@@ -232,4 +232,16 @@ module ApiHowtoHelper
     t = t.sub("22", "[key]") if key.nil?
     htmlify(t)
   end
+
+  sig { params(format: String, key: T.nilable(String)).returns(String) }
+  def api_example_uncovered_alerts_url(format:, key:)
+    T.unsafe(self).url_for(controller: "/api", action: :uncovered_alerts, host: api_host, port: api_port, format:, key:)
+  end
+
+  sig { params(format: String, key: T.nilable(String)).returns(String) }
+  def api_example_uncovered_alerts_url_html(format:, key:)
+    t = api_example_uncovered_alerts_url(format:, key: key || "22")
+    t = t.sub("22", "[key]") if key.nil?
+    htmlify(t)
+  end
 end

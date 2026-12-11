@@ -92,6 +92,7 @@ end
 # Normally run nightly. Records which authority covers each alert.
 UpdateAlertAuthoritiesService.call
 
-# Give admins the authorities API, its extra details and their documentation, as in production
+# Give admins the authorities API, its extra details, the uncovered alerts report and their documentation
 Flipper.enable_group(:authorities_api, :admins)
 Flipper.enable_group(:authorities_api_stats, :admins)
+Flipper.enable_group(:authorities_api_uncovered_alerts, :admins)

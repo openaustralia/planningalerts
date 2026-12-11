@@ -91,7 +91,7 @@ describe "API hostnames" do
         expect(response.media_type).to eq "text/html"
       end
 
-      ["/applications.js", "/authorities.json", "/authorities/foo/applications.rss",
+      ["/applications.js", "/authorities.json", "/authorities/uncovered_alerts.json", "/authorities/foo/applications.rss",
        "/applications.rss?postcode=2000", "/applications.geojson?lat=-33.8&lng=151.2"].each do |path|
         it "does not serve the API at #{path}" do
           get path, params: { key: key.value }

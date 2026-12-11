@@ -1,0 +1,46 @@
+<%# Only shown to people given authorities_api_uncovered_alerts in Flipper, as only they can use it %>
+<section class="mt-16">
+  <%= render HeadingComponent.new(tag: :h3).with_content("Alerts not covered by an authority (staff only)") %>
+  <p class="mt-4 text-xl text-navy">
+    Returns the same counts as the admin page of that name, such as for Plannies Mate. It never includes addresses.
+    Only API keys belonging to people given access can use it; anyone else gets a 401.
+  </p>
+  <dl class="mt-8 text-xl text-navy">
+    <dt class="font-bold">active_alerts</dt>
+    <dd class="mb-6 ml-6">How many alerts are active.</dd>
+    <dt class="font-bold">not_yet_checked</dt>
+    <dd class="mb-6 ml-6">
+      Active alerts the nightly job has not yet matched to an authority: their count, and oldest_created_at, when the
+      oldest of them was created (null when there are none).
+    </dd>
+    <dt class="font-bold">without_location</dt>
+    <dd class="mb-6 ml-6">
+      Active alerts that could not be placed on the map: their count, and by_state, a list of state and count, most
+      first. The state comes from the end of the address and is null when there isn't one.
+    </dd>
+    <dt class="font-bold">uncovered</dt>
+    <dd class="mb-6 ml-6">
+      Active alerts placed on the map that no active authority covers: their count, without_state_and_postcode (how
+      many have no state and postcode at the end of the address), and by_state_and_postcode, a list of state, postcode
+      and count, most first. Only the largest group_limit groups are listed, out of group_count.
+    </dd>
+    <dt class="font-bold">authorities_missing_data</dt>
+    <dd class="mb-6 ml-6">
+      Active authorities missing a boundary or population, or with an invalid or duplicate code, ordered by state and
+      name. Each has its id, full_name, state, wikidata_id and asgs_2021, then:
+      <%= render BulletListComponent.new do |c| %>
+        <% c.with_item { "blank: which of wikidata_id, asgs_2021, population_2021 and boundary are blank" } %>
+        <% c.with_item { "invalid: which of wikidata_id and asgs_2021 are not the right shape (Q and digits, or LGA and 5 digits)" } %>
+        <% c.with_item { "duplicates: for each code also used by other authorities, disabled ones included, its field, value, and also_used_by, the id and full_name of each" } %>
+      <% end %>
+    </dd>
+  </dl>
+  <code class="block my-8 text-xl break-all text-navy">
+    <%= api_example_uncovered_alerts_url_html(format: "json", key: api_key) %>
+  </code>
+  <% if api_key %>
+    <%= render ButtonComponent.new(tag: :a, size: "xl", type: :primary, href: api_example_uncovered_alerts_url(format: "json", key: api_key)) do %>
+      View example
+    <% end %>
+  <% end %>
+</section>

@@ -10,6 +10,7 @@ class ApiController < ApplicationController
   before_action :require_api_key
   before_action :authenticate_bulk_api, only: %i[all date_scraped]
   before_action :authenticate_authorities_api, only: :authorities
+  before_action :authenticate_uncovered_alerts_api, only: :uncovered_alerts
   before_action :log_api_call
   before_action :update_api_usage
 
@@ -27,12 +28,22 @@ class ApiController < ApplicationController
     @last_log_lines = T.let(last_log_lines, T.nilable(Integer))
 
     # Limit what we're loading to stop the boundary data from getting loaded
-    columns = %i[id state short_name full_name population_2021 updated_at morph_name scraper_authority_label broken_after_days]
+    columns = %i[id state short_name full_name population_2021 updated_at morph_name scraper_authority_label broken_after_days
+                 wikidata_id asgs_2021]
     columns << :last_scraper_run_log if @last_log_lines
-    authorities = authorities.select(*columns)
+    authorities = authorities.select(*columns, "boundary IS NOT NULL AS has_boundary")
     authorities = authorities.includes(:github_issue) if @stats
 
     api_render_authorities(authorities, "Authorities")
+  end
+
+  # The admin uncovered alerts report, counts only
+  sig { void }
+  def uncovered_alerts
+    @report = T.let(UncoveredAlertsReport.new, T.nilable(UncoveredAlertsReport))
+    respond_to do |format|
+      format.json { render "uncovered_alerts", formats: :json }
+    end
   end
 
   # List applications for an authority
@@ -224,6 +235,13 @@ class ApiController < ApplicationController
     elsif (params.key?(:stats) || params.key?(:last_log_lines)) && !Flipper.enabled?(:authorities_api_stats, user)
       render_error("no authorities api stats access", :unauthorized)
     end
+  end
+
+  sig { void }
+  def authenticate_uncovered_alerts_api
+    return if Flipper.enabled?(:authorities_api_uncovered_alerts, T.must(@current_api_key).user)
+
+    render_error("no uncovered alerts api access", :unauthorized)
   end
 
   # Positive whole numbers only, capped to limit memory and response size

@@ -1,0 +1,45 @@
+# typed: strict
+# frozen_string_literal: true
+
+# Counts only, never addresses or alert ids
+report = @report
+
+{
+  active_alerts: report.number_active,
+  not_yet_checked: {
+    count: report.number_unchecked,
+    oldest_created_at: report.oldest_unchecked_created_at
+  },
+  without_location: {
+    count: report.number_without_location,
+    by_state: report.without_location_by_state.map { |state, count| { state:, count: } }
+  },
+  uncovered: {
+    count: report.number_uncovered,
+    without_state_and_postcode: report.unparsed_count,
+    group_count: report.number_of_state_and_postcode_groups,
+    group_limit: UncoveredAlertsReport::GROUP_LIMIT,
+    by_state_and_postcode: report.uncovered_by_state_and_postcode.map do |state_and_postcode, count|
+      state, postcode = state_and_postcode.split
+      { state:, postcode:, count: }
+    end
+  },
+  authorities_missing_data: report.active_authorities_missing_data.map do |authority|
+    {
+      id: authority.id,
+      full_name: authority.full_name,
+      state: authority.state,
+      wikidata_id: authority.wikidata_id,
+      asgs_2021: authority.asgs_2021,
+      blank: report.blank_field_names(authority),
+      invalid: report.invalid_field_names(authority),
+      duplicates: report.others_with_same_code(authority).map do |field, others|
+        {
+          field:,
+          value: authority[field],
+          also_used_by: others.map { |id, full_name| { id:, full_name: } }
+        }
+      end
+    }
+  end
+}
