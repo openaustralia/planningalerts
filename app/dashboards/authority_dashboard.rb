@@ -14,19 +14,20 @@ class AuthorityDashboard < Administrate::BaseDashboard
   # on pages throughout the dashboard.
   ATTRIBUTE_TYPES = T.let({
     id: Field::Number,
-    applications: Field::HasMany,
+    applications: ApplicationCountsField,
     asgs_2021: Field::String,
     broken_after_days: BrokenAfterDaysField,
-    comments: Field::HasMany,
+    comments: CommentCountsField,
     disabled: YesNoBooleanField,
     email: Field::String,
     full_name: Field::String,
-    github_issue: Field::HasOne,
+    github_issue: GithubIssueField,
     last_scraper_run_log: Field::Text,
     morph_name: MorphNameField,
     population_2021: Field::Number,
     scraper_authority_label: Field::String,
     short_name: Field::String,
+    short_name_encoded: AuthoritySlugField,
     state: Field::String,
     website_url: UrlField,
     wikidata_id: WikidataField,
@@ -48,9 +49,10 @@ class AuthorityDashboard < Administrate::BaseDashboard
   # an array of attributes that will be displayed on the model's show page.
   SHOW_PAGE_ATTRIBUTES = T.let(
     {
-      "Name" => %i[full_name short_name],
+      "Name" => %i[full_name short_name short_name_encoded],
       "Details" => %i[state email wikidata_id website_url population_2021 asgs_2021],
-      "Scraping" => %i[morph_name scraper_authority_label disabled broken_after_days last_scraper_run_log],
+      "Scraping" => %i[morph_name scraper_authority_label disabled broken_after_days github_issue applications last_scraper_run_log],
+      "Comments" => %i[comments],
       "History" => %i[versions]
     }.freeze, T::Hash[String, T::Array[Symbol]]
   )
