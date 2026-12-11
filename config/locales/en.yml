@@ -37,6 +37,8 @@ en:
       authority:
         comments: Total
         short_name_encoded: Slug
+        alert_count: Alerts
+        last_new_application_at: Last new application
   activerecord:
     errors:
       write_during_maintenance_mode: "PlanningAlerts is currently in read-only maintenance mode. Please try again later."

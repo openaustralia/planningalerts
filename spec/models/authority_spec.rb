@@ -105,6 +105,92 @@ describe Authority do
     end
   end
 
+  # The same rule as #broken?, worked out in the database, for active authorities only
+  describe ".broken and .working" do
+    let(:authority) { create(:authority, morph_name: "planningalerts-scrapers/example") }
+
+    def scraped_days_ago(days)
+      create(:geocoded_application, authority:, council_reference: "DA-#{days}", date_scraped: days.days.ago)
+    end
+
+    def expect_broken(broken)
+      expect(described_class.broken.include?(authority)).to be broken
+      expect(described_class.working.include?(authority)).to be !broken
+      expect(authority.broken?).to be broken
+    end
+
+    it("is broken with no applications") { expect_broken(true) }
+
+    it "is broken just outside the default limit" do
+      scraped_days_ago(15)
+      expect_broken(true)
+    end
+
+    it "is working just inside the default limit" do
+      scraped_days_ago(13)
+      expect_broken(false)
+    end
+
+    it "is working when the newest application is inside a raised limit" do
+      authority.update!(broken_after_days: 33)
+      scraped_days_ago(20)
+      expect_broken(false)
+    end
+
+    it "is broken when the newest application is older than a lowered limit" do
+      authority.update!(broken_after_days: 7)
+      scraped_days_ago(10)
+      expect_broken(true)
+    end
+
+    it "uses the newest application" do
+      scraped_days_ago(40)
+      scraped_days_ago(2)
+      expect_broken(false)
+    end
+
+    it "leaves out disabled authorities" do
+      authority.update!(disabled: true)
+      expect(described_class.broken).not_to include(authority)
+      expect(described_class.working).not_to include(authority)
+    end
+
+    it "leaves out authorities with no scraper" do
+      authority.update!(morph_name: nil)
+      expect(described_class.broken).not_to include(authority)
+      expect(described_class.working).not_to include(authority)
+    end
+  end
+
+  describe ".with_alert_count_and_last_new_application" do
+    let(:authority) { create(:authority) }
+
+    def loaded
+      described_class.with_alert_count_and_last_new_application.find(authority.id)
+    end
+
+    it "counts the active alerts linked to the authority" do
+      create_list(:alert, 2, authority:)
+      create(:unsubscribed_alert, authority:)
+      create(:alert, authority: create(:authority))
+      expect(loaded.alert_count).to eq 2
+    end
+
+    it "counts no alerts as zero" do
+      expect(loaded.alert_count).to eq 0
+    end
+
+    it "gives when the newest application was first scraped" do
+      create(:geocoded_application, authority:, council_reference: "DA-1", date_scraped: Time.utc(2026, 3, 1))
+      create(:geocoded_application, authority:, council_reference: "DA-2", date_scraped: Time.utc(2026, 5, 1))
+      expect(loaded.last_new_application_at).to eq Time.utc(2026, 5, 1)
+    end
+
+    it "gives no date with no applications" do
+      expect(loaded.last_new_application_at).to be_nil
+    end
+  end
+
   describe "validating broken_after_days" do
     it "allows nil" do
       expect(build(:authority, broken_after_days: nil)).to be_valid
