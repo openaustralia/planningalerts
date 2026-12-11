@@ -19,6 +19,7 @@ class Rails::Conductor::BaseController
     include ::Split::CombinedExperimentsHelper
     include ::ActionController::Base::HelperMethods
     include ::Admin::ApplicationHelper
+    include ::Admin::UncoveredAlertsHelper
     include ::ActionView::Helpers::AssetUrlHelper
     include ::ActionView::Helpers::ContentExfiltrationPreventionHelper
     include ::ActionView::Helpers::UrlHelper

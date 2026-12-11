@@ -31,6 +31,7 @@ class DeviseController
     include ::Kernel
     include ::ApplicationHelper
     include ::Admin::ApplicationHelper
+    include ::Admin::UncoveredAlertsHelper
     include ::AlertMailerHelper
     include ::ActionView::Helpers::DateHelper
     include ::AlertsHelper

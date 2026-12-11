@@ -270,6 +270,15 @@ describe "Admin pages" do
       expect(response.body).not_to include("NSW 2000", "Example St", "Somewhere")
     end
 
+    it "links each state and postcode to a map and a council search" do
+      create_checked_alert("1 Example St, Exampleton NSW 2110")
+
+      get admin_uncovered_alerts_path
+
+      expect(response.body).to match(%r{href="https://www.google.com/maps/search/\?api=1&amp;query=NSW\+2110\+postcode%2C\+Australia">Show on map</a>})
+      expect(response.body).to match(%r{href="https://www.google.com/search\?q=NSW\+2110\+postcode\+local\+council">Search for council</a>})
+    end
+
     it "reports alerts with no location by state, and leaves them out of the uncovered list" do
       create_unplaced_alert("1 Example St, Exampleton NSW 2110")
       create_unplaced_alert("2 Example St, Exampleton NSW 2110")
