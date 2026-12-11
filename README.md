@@ -135,11 +135,17 @@ Initially `db/seeds.rb` (run by `bin/setup` on the first `make up`) will have se
 * user `admin@example.com`
     * confirm via the email at http://localhost:1080/
     * Add the admin role using the rails console command `User.find_by(email: "admin@example.com").add_role(:admin)`
-* user `jane@example.com`, a normal person (confirm via the same email inbox)
-* Authority: Logan City Council, with
+* user `jane@example.com`, a normal person (confirm via the same email inbox), with
+    * an alert at Marrickville Town Hall, covered by Marrickville's boundary
+    * an alert near Gundagai that no authority covers, shown on the "Alerts not covered by an authority" admin page
+* Authority: Logan City Council, with no boundary, and
     * Application for a building format plan (1 into 2 lots) at 69 Fedrick Street, Boronia Heights QLD 4124
-* Authority: Marrickville Council, with
+* Authority: Marrickville Council, with a rough boundary, and
     * Application to demolish a swimming pool at 28 Grey Street, Emu Plains NSW 2750
+* the authorities API flags turned on for admins, so their API documentation and calls work once you have the admin role
+
+Running the seeds again (`bin/rails db:seed`) adds anything missing and leaves existing records alone. They refuse to
+run in production.
 
 Note: external links to morph.io and the council site for the Marrickville example are broken as the external site details
 have changed in the last 5+ years. The Logan scraper still works, so use that authority for manual checks.

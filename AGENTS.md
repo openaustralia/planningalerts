@@ -97,8 +97,18 @@ with [#2167](https://github.com/openaustralia/planningalerts/issues/2167).
 person), both with the password `password` (confirm each via the mailcatcher
 inbox at <http://localhost:1080>), and two authorities with one application
 each: Logan City Council, whose scraper still works, and Marrickville Council,
-whose scraper no longer does. The admin role is not seeded; add it in a console
-with `User.find_by(email: "admin@example.com").add_role(:admin)`.
+whose scraper no longer does. Marrickville has a rough boundary and Logan has
+none. Jane has two alerts: one at Marrickville Town Hall, covered by that
+boundary, and one near Gundagai that no authority covers, so the uncovered
+alerts admin page and API have something to show. The seeds also turn on the
+`authorities_api`, `authorities_api_stats` and
+`authorities_api_uncovered_alerts` Flipper flags for the admins group. The
+admin role is not seeded; add it in a console with
+`User.find_by(email: "admin@example.com").add_role(:admin)`.
+
+The seeds can be run again safely: they find records by email, short name or
+address and leave any that already exist alone. They refuse to run in
+production.
 
 **Every service is pinned to `platform: linux/amd64`.** This is not incidental:
 Sorbet has no `linux/arm64` build ([sorbet#4119](https://github.com/sorbet/sorbet/issues/4119)),
