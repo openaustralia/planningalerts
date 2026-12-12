@@ -272,7 +272,7 @@ group :development do
 end
 
 # Error tracking, tracing and profiling with Sentry, following the canonical
-# configuration in the infrastructure repo's docs/monitoring.md
+# configuration in the infrastructure repo's wiki page operations/monitoring
 gem "sentry-rails"
 gem "sentry-ruby"
 gem "sentry-sidekiq"
