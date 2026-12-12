@@ -51,7 +51,7 @@ Redis or Elasticsearch from the host; see [#2293](https://github.com/openaustral
 ### Ports and multiple worktrees
 
 To move a port, for example `WEB_PORT=3072` (30PA) so logins for different projects don't mix, or to run more than
-one worktree at once, see [Developing or testing on multiple worktrees in parallel](AGENTS.md#developing-or-testing-on-multiple-worktrees-in-parallel) in AGENTS.md.
+one worktree at once, see [Developing or testing on multiple worktrees in parallel](docs/setup.md#developing-or-testing-on-multiple-worktrees-in-parallel).
 
 ### If the app won't start
 
