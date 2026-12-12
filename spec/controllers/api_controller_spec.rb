@@ -137,7 +137,7 @@ describe ApiController do
       let(:stats_fields) do
         %w[
           last_application_scraped_at last_application_updated_at last_application_received_on
-          first_application_scraped_at week_count month_count total_count median_per_week github_issue
+          first_application_scraped_at week_count month_count total_count median_per_week github_issue alert_count
         ]
       end
 
@@ -153,8 +153,14 @@ describe ApiController do
         expect(authority_json(admin_key).keys).to contain_exactly(
           "id", "state", "full_name", "short_name", "slug", "morph_name",
           "scraper_authority_label", "population_2021", "broken", "broken_after_days",
-          "wikidata_id", "asgs_2021", "has_boundary"
+          "wikidata_id", "asgs_2021", "website_url", "has_boundary"
         )
+      end
+
+      it "includes the council's website" do
+        create(:authority, website_url: "https://www.example.nsw.gov.au")
+
+        expect(authority_json(admin_key)["website_url"]).to eq("https://www.example.nsw.gov.au")
       end
 
       [{ stats: "1" }, { last_log_lines: "10" }].each do |extra_params|
@@ -185,6 +191,10 @@ describe ApiController do
           create(:application, authority:, council_reference: "5", date_scraped: 1.day.ago)
           oldest.update!(date_scraped: 1.hour.ago)
           GithubIssue.create!(authority:, github_repo: "planningalerts-scrapers/example", github_number: 42)
+          # Counts only active alerts linked to this authority
+          create_list(:alert, 2, authority:)
+          create(:unsubscribed_alert, authority:)
+          create(:alert, authority: create(:authority, disabled: true))
 
           json = authority_json(admin_key, stats: "1")
 
@@ -197,7 +207,8 @@ describe ApiController do
             "month_count" => 4,
             "total_count" => 5,
             "median_per_week" => 2,
-            "github_issue" => { "github_repo" => "planningalerts-scrapers/example", "github_number" => 42 }
+            "github_issue" => { "github_repo" => "planningalerts-scrapers/example", "github_number" => 42 },
+            "alert_count" => 2
           )
         end
 
@@ -215,7 +226,8 @@ describe ApiController do
             "month_count" => 0,
             "total_count" => 0,
             "median_per_week" => nil,
-            "github_issue" => nil
+            "github_issue" => nil,
+            "alert_count" => 0
           )
         end
 
