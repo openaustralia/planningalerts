@@ -33,11 +33,12 @@ the authority on branches, draft pull requests and commits. Read
 there before opening anything. In short: branch off `main` as
 `feature/123-short-name`, `bugfix/890-fix-pagination` or `doc/7391-clarify-setup-steps`
 (Conventional Branch, with the issue number), open the
-pull request as a draft, assign it to yourself, and take it out of draft only
+pull request as a draft using the inherited template, assign it to yourself, and take it out of draft only
 once the checks pass. Two rules are specific to agents: a human, not an
 agent, makes the Developer Certificate of Origin sign-off (`git commit -s`), and
 every commit carries an `Assisted-by: <agent>:<model-id>` trailer naming the
-model actually used, with the same disclosure in the pull request description.
+model actually used, alongside the human's `Signed-off-by`, with the same
+disclosure in the pull request description.
 
 Repository-specific notes:
 
@@ -223,8 +224,11 @@ docs (`principles.md`, `visual-design.md`, `data_retention_policy.md`), and
   `GoogleGeocodeService`, using a credential from
   `Rails.application.credentials`. Creating an `Alert` in a spec without a
   stubbed geocoder will try to reach the network.
-- Services use a `self.call(...)` class method that calls an instance `call`;
-  match it. `flipper` is for feature flags and `split` is for A/B tests.
+
+Two conventions apply across the app. Service objects use a `self.call(...)`
+class method that calls an instance `call`; match it rather than inventing a
+variant. Two switching systems coexist and are easy to confuse: `flipper` is for
+feature flags and `split` is for A/B tests, so pick deliberately.
 
 ### Front end
 
@@ -270,7 +274,11 @@ cutover is in progress, [#2234](https://github.com/openaustralia/planningalerts/
 If that flag is turned off, Cuttlefish inlines CSS again (stripping media
 queries), comments to councils lose the deny-list bypass, and nothing records
 delivery events for that mail.
-Details, credentials and the webhook are in `docs/architecture.md`.
+The flag is read in `app/lib/postal_or_cuttlefish_smtp.rb`. Delivery events
+return on the signed `POST /postal/event` webhook (`PostalController`), which
+maps them back to records using the `X-Postal-Tag` header the mailers set, so
+change the tags and the handler together. Details and credentials are in
+`docs/architecture.md`.
 
 ## The test harness makes some decisions for you
 
