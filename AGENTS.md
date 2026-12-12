@@ -30,7 +30,10 @@ repository**. Both are inherited from
 [`openaustralia/.github`](https://github.com/openaustralia/.github), and that is
 the authority on branches, draft pull requests and commits. Read
 [`.github/CONTRIBUTING.md`](https://github.com/openaustralia/.github/blob/main/.github/CONTRIBUTING.md)
-there before opening anything. Two rules are specific to agents: a human, not an
+there before opening anything. In short: branch off `main` as
+`feature/123-short-name` (Conventional Branch, with the issue number), open the
+pull request as a draft, assign it to yourself, and take it out of draft only
+once the checks pass. Two rules are specific to agents: a human, not an
 agent, makes the Developer Certificate of Origin sign-off (`git commit -s`), and
 every commit carries an `Assisted-by: <agent>:<model-id>` trailer naming the
 model actually used, with the same disclosure in the pull request description.
@@ -49,7 +52,7 @@ Repository-specific notes:
 
 Docker Compose first: `make up` starts everything, including the app at
 <http://localhost:3000>, and `make test`, `make lint` and `make typecheck` run
-the CI gates. mise manages Ruby when you run Rails on the host (`make setup`).
+the CI gates. mise (or rbenv) manages Ruby when you run Rails on the host (`make setup`).
 Step-by-step setup, seed data, the GCC 15 `prism` workaround and the guide to
 running several worktrees at once are in [`docs/setup.md`](docs/setup.md). Run
 `make` for the full target list.
@@ -256,6 +259,9 @@ servers. `CommentMailer#notify_authority` must keep using
 addresses never share a suppression list with alert bounces. The `postal_smtp`
 Flipper flag decides per delivery whether mail goes to Postal or Cuttlefish (the
 cutover is in progress, [#2234](https://github.com/openaustralia/planningalerts/issues/2234)).
+If that flag is turned off, Cuttlefish inlines CSS again (stripping media
+queries), comments to councils lose the deny-list bypass, and nothing records
+delivery events for that mail.
 Details, credentials and the webhook are in `docs/architecture.md`.
 
 ## The test harness makes some decisions for you
@@ -337,10 +343,12 @@ predates the current blue/green setup. Treat it as history.
 
 Nothing checks these for you, so keep them consistent by hand:
 
-- Service versions appear in both `.devcontainer/compose.yaml` and
-  `.github/workflows/rubyonrails.yml`, and both claim to match production.
-  Changing one means changing the other.
-- The four Sorbet-related pins in the `Gemfile` described above.
+- Service versions appear in `.devcontainer/compose.yaml`,
+  `.github/workflows/rubyonrails.yml`, "Getting a working environment" above and
+  `docs/setup.md`, and all claim to match production. Changing one means
+  changing the others.
+- The four Sorbet-related pins in the `Gemfile` described above, which
+  `docs/setup.md` also refers to (the `prism` workaround).
 - Maizzle sources, their compiled `.erb` output, and the `exclude` list in
   `.erb_lint.yml`.
 - The Postgres password in `.devcontainer/compose.yaml` and `config/database.yml`.
