@@ -1,5 +1,5 @@
 # The development stack, shared by `make`, plain `docker compose` (via ../compose.yaml) and the dev container.
-# See "Getting a working environment" in AGENTS.md.
+# See "Getting a working environment" in AGENTS.md and docs/setup.md.
 services:
   web:
     build:
@@ -18,7 +18,7 @@ services:
     ports:
       # Overridable so multiple worktrees can each run their own stack at
       # once - see "Developing or testing on multiple worktrees in
-      # parallel" in AGENTS.md.
+      # parallel" in docs/setup.md.
       - "${WEB_PORT:-3000}:3000"
     environment:
       START_LIMIT: &start_limit ${START_LIMIT:-5m} # how long startup may take before it counts as failed; see "If the app won't start" in the README

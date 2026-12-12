@@ -28,125 +28,49 @@ messages for now.
 There is **no `CONTRIBUTING.md` and no pull request template in this
 repository**. Both are inherited from
 [`openaustralia/.github`](https://github.com/openaustralia/.github), and that is
-the authority on how to work here. Read
+the authority on branches, draft pull requests and commits. Read
 [`.github/CONTRIBUTING.md`](https://github.com/openaustralia/.github/blob/main/.github/CONTRIBUTING.md)
-there before opening anything. The parts most easily got wrong:
+there before opening anything. In short: branch off `main` as
+`feature/123-short-name`, `bugfix/890-fix-pagination` or `doc/7391-clarify-setup-steps`
+(Conventional Branch, with the issue number), open the
+pull request as a draft using the inherited template, assign it to yourself, and take it out of draft only
+once the checks pass. Two rules are specific to agents: a human, not an
+agent, makes the Developer Certificate of Origin sign-off (`git commit -s`), and
+every commit carries an `Assisted-by: <agent>:<model-id>` trailer naming the
+model actually used, alongside the human's `Signed-off-by`, with the same
+disclosure in the pull request description.
 
-- Branch off `main` using [Conventional Branch](https://conventionalbranch.org/#summary)
-  with the issue number: `feature/123-add-postcode-search`,
-  `bugfix/890-fix-pagination`, `doc/7391-clarify-setup-steps`.
-- Open the pull request as a **draft** and fill in the inherited template. Take
-  it out of draft only once the checks pass. Assign it to yourself.
-- Sign off every commit with the Developer Certificate of Origin
-  (`git commit -s`). A human, not an agent, makes that sign-off, because it is a
-  legal certification only a person can give.
-- Disclose AI assistance in two places: an `Assisted-by: <agent>:<model-id>`
-  trailer on each commit, alongside `Signed-off-by`, and a note in the pull
-  request description. Report the model actually used, not a remembered default.
+Repository-specific notes:
 
-Be aware of one inconsistency: the `## Contributing` section of `README.md`
-still describes an older fork-and-topic-branch flow. The org guide supersedes
-it. Follow the org guide, and do not silently "fix" the README as a side effect
-of unrelated work.
-
-`.github/CODEOWNERS` requests review from `@openaustralia/team-planningalerts`.
-A team without access to the repository is silently ignored by GitHub rather
-than erroring, which is what [#2135](https://github.com/openaustralia/planningalerts/pull/2135)
-fixed by removing a second team that held access to nothing. Do not add teams
-there speculatively, and check the team really has access.
+- The `## Contributing` section of `README.md` still describes an older
+  fork-and-topic-branch flow. The org guide supersedes it. Do not silently "fix"
+  the README as a side effect of unrelated work.
+- `.github/CODEOWNERS` requests review from `@openaustralia/team-planningalerts`.
+  A team without access to the repository is silently ignored by GitHub rather
+  than erroring, which is what [#2135](https://github.com/openaustralia/planningalerts/pull/2135)
+  fixed. Do not add teams there speculatively, and check the team really has access.
 
 ## Getting a working environment
 
-One stack, defined in `.devcontainer/compose.yaml`, serves every way of working: `make`, plain `docker compose`
-(through the root `compose.yaml`), and the dev container in VS Code, RubyMine, Codespaces or
-`devcontainer up --workspace-folder .`. They all share the same containers and data.
+Docker Compose first: `make up` starts everything, including the app at
+<http://localhost:3000>, and `make test`, `make lint` and `make typecheck` run
+the CI gates. mise (or rbenv) manages Ruby when you run Rails on the host (`make setup`).
+Step-by-step setup, seed data, the GCC 15 `prism` workaround and the guide to
+running several worktrees at once are in [`docs/setup.md`](docs/setup.md). Run
+`make` for the full target list.
 
-```
-make up           # everything, including the app at http://localhost:3000, once it's ready
-make services-up  # everything except `web`, for running Rails on the host
-make setup        # services-up, then Ruby (with mise or rbenv), gems and the database, for Rails on the host
-make status       # each container's health and host ports, then where to browse and how to sign in
-make logs         # follow the logs (SERVICE=<name> for one container)
-make shell        # a shell in the app container, or a fresh one if it has stopped
-make test         # the specs, as CI runs them (ARGS=spec/models/alert_spec.rb:42 to narrow)
-make lint         # RuboCop, erb_lint and Brakeman, as CI runs them (also make typecheck)
-make console      # a Rails console
-make down         # stop and remove the containers, keeping the data
-make clean        # also remove built images and dependencies, so the next start rebuilds; keeps the data
-make clean-data   # also remove this checkout's data, for a worktree you're finished with; other projects are untouched
-make clobber      # also prune unused Docker images and cache machine-wide
-```
+**Every service is pinned to `platform: linux/amd64`.** Sorbet and the PostGIS
+image have no `linux/arm64` build, and on Apple Silicon Docker Desktop needs
+"Use Rosetta for x86/amd64 emulation" switched on. Do not "helpfully" remove those
+`platform` keys. Service versions in `.devcontainer/compose.yaml` deliberately
+match production; keep them matched when you change one (see "Platform and
+service versions" in `docs/setup.md`).
 
-`make up` and `make services-up` return once every service passes its healthcheck. Run `make` for the full list.
-A start that takes longer than `START_LIMIT` (in `.devcontainer/compose.yaml`) counts as failed, and stops loudly on purpose;
-see "If the app won't start" in the README.
-
-Everything normally runs in Docker; running Rails on the host after `make setup` is mainly for single-step
-debugging in an IDE (see the README), though it can't reach Redis or Elasticsearch yet
-([#2293](https://github.com/openaustralia/planningalerts/issues/2293)). The `web` container runs `bin/setup`, which installs gems and prepares the
-database, before `bin/dev` starts Rails, Tailwind and Sidekiq. Plain `docker compose run web ...` commands work as
-before.
-
-On a host with GCC 15 or newer (for example Ubuntu 26.04), `bundle install` fails building `prism` 0.30.0 with
-`-Werror=dangling-pointer`. `mise.toml` sets `CFLAGS=-Wno-error` for mise users; without mise, run
-`CFLAGS=-Wno-error bundle install`. The Docker image (Ubuntu 22.04) and CI (Ubuntu 24.04) install fine. `prism` can't move
-while the tapioca pin (see "The version pins are one interlocking constraint") holds it below 1.0, so this goes away
-with [#2167](https://github.com/openaustralia/planningalerts/issues/2167).
-
-`db/seeds.rb` creates `admin@example.com` and `jane@example.com` (a normal
-person), both with the password `password` (confirm each via the mailcatcher
-inbox at <http://localhost:1080>), and two authorities with one application
-each: Logan City Council, whose scraper still works, and Marrickville Council,
-whose scraper no longer does. Marrickville has a rough boundary and Logan has
-none. Jane has two alerts: one at Marrickville Town Hall, covered by that
-boundary, and one near Gundagai that no authority covers, so the uncovered
-alerts admin page and API have something to show. The seeds also turn on the
-`authorities_api`, `authorities_api_stats` and
-`authorities_api_uncovered_alerts` Flipper flags for the admins group. The
-admin role is not seeded; add it in a console with
-`User.find_by(email: "admin@example.com").add_role(:admin)`.
-
-The seeds can be run again safely: they find records by email, short name or
-address and leave any that already exist alone. They refuse to run in
-production.
-
-**Every service is pinned to `platform: linux/amd64`.** This is not incidental:
-Sorbet has no `linux/arm64` build ([sorbet#4119](https://github.com/sorbet/sorbet/issues/4119)),
-and neither does the PostGIS image. On Apple Silicon you must switch on "Use
-Rosetta for x86/amd64 emulation on Apple Silicon" in Docker Desktop or the
-containers will not start. Do not "helpfully" remove those `platform` keys.
-
-Service versions in `.devcontainer/compose.yaml` deliberately match production:
-PostGIS 15-3.4, Redis 6.2.6, Elasticsearch 7.17.7. Keep them matched when you
-change one.
-
-### Developing or testing on multiple worktrees in parallel
-
-If you're running docker from multiple project directories at the same time, you will need to
-
-1. Have at least 2GB of free memory per worktree, more if you are running the chrome based tests.
-2. Give each worktree its own project name, or they share one set of containers and data.
-3. Override the default mapping to host ports so docker doesn't fail with "port is already allocated" errors.
-
-Add a `.env` file with a project name and unused host ports that differ from the defaults in `.devcontainer/compose.yaml` and from the `.env` in other worktrees, for example:
-
-```
-COMPOSE_PROJECT_NAME=planningalerts-my-feature
-WEB_PORT=3001
-POSTFIX_PORT=2526
-POSTGRES_PORT=15433
-MAILCATCHER_PORT=1081
-```
-
-Remember to check ports are not in use by something else on your machine (`lsof -i :3001` or `ss -ltn`, depending on your OS).
-
-Background details:
-- Compose loads `.env` from the project directory for port substitution, however you start the stack. For host-side
-  commands to see the same values, put `dotenv` in a gitignored `.envrc` if you use direnv, or run
-  `set -a; . ./.env; set +a`. Rails on the host also needs `DB_HOST=localhost` and `DB_PORT` set to `POSTGRES_PORT`.
-- The repository is bind-mounted at `/app`, so dotenv and foreman inside the container load it as well, which is how `WEB_PORT` reaches the mailer links in `config/environments/development.rb` and the API example URLs from `api_port` in `app/helpers/applications_helper.rb`.
-- Use `.env` for these port settings, and for local secrets that must not be committed: `.env` is gitignored while `.env.development` is checked in. Ordinary, shareable app config goes in `.env.development`/`.env.production`.
-- The project name is fixed as `planningalerts` (`name:` in `compose.yaml`) so `make` and the dev container share one stack, which is why each worktree must set its own. Compose scopes named volumes, containers and the network per project, so with that set, gems, the database, Elasticsearch, and Redis (which publish on random host ports, shown by `make status`) won't cross-contaminate between worktrees.
+Running more than one worktree needs its own `COMPOSE_PROJECT_NAME` and its own
+host ports (`WEB_PORT`, `POSTGRES_PORT`, `POSTFIX_PORT`, `MAILCATCHER_PORT`) in
+a gitignored `.env`, plus about 2 GB of free memory each, or the stacks share
+containers and data and fail with "port is already allocated". See "Developing
+or testing on multiple worktrees in parallel" in `docs/setup.md`.
 
 ## Commands
 
@@ -265,26 +189,18 @@ move ahead of the 7.17 server running in production.
 
 ## Architecture
 
-Two data pipelines carry most of the value, and both are Sidekiq jobs fanned out
-over 24 hours rather than run in one burst. `QueueUpJobsOverTimeService` does the
-spreading, so a job that "runs daily" per `config/cron.yml` is really thousands
-of jobs trickling through the day.
+Two Sidekiq pipelines carry most of the value: importing applications from
+morph.io and sending alerts. Both fan out over 24 hours rather than run in one
+burst (`QueueUpJobsOverTimeService`), so a job that "runs daily" per
+`config/cron.yml` is really thousands of jobs trickling through the day. Every
+cron entry is written in `Australia/Sydney` while `config.time_zone` is `"UTC"`.
+The walkthrough, conventions and email delivery are in
+[`docs/architecture.md`](docs/architecture.md). Error reporting is Sentry,
+configured as in the infrastructure repo's `docs/monitoring.md`.
 
-**Importing applications.** `QueueUpImportApplicationsJob` enqueues one
-`ImportApplicationsJob` per *active* authority. `ImportApplicationsService`
-queries the morph.io API for that authority's scraper output, and
-`CreateOrUpdateApplicationService` writes the results.
-
-**Sending alerts.** `QueueUpProcessAlertsJob` enqueues a `ProcessAlertJob` for
-every active alert, shuffled so one authority's alerts do not all land together.
-`ProcessAlertService` gathers both nearby applications and new comments for the
-alert's geocoded point and sends a single `AlertMailer.alert`;
-`ProcessAlertAndRecordStatsService` wraps it to record stats.
-
-Periodic jobs are declared in `config/cron.yml` and run by `sidekiq-cron`, which
-means once per cluster. Use ordinary cron only for work that must run on every
-machine, and note that `config.time_zone` is `"UTC"` while every cron entry is
-written in `Australia/Sydney`.
+Documentation lives in two directories: `doc/` holds the product and policy
+docs (`principles.md`, `visual-design.md`, `data_retention_policy.md`), and
+`docs/` holds setup, architecture and the agent skill docs.
 
 ### Domain shapes worth knowing before you edit a model
 
@@ -309,18 +225,10 @@ written in `Australia/Sydney`.
   `Rails.application.credentials`. Creating an `Alert` in a spec without a
   stubbed geocoder will try to reach the network.
 
-Service objects follow one convention consistently: a `self.call(...)` class
-method that constructs the object and calls a private-ish instance `call`. Match
-it in new services rather than inventing a variant.
-
-Two independent switching systems coexist and are easy to confuse. `flipper`
-(Redis-backed, with `flipper-ui` mounted) is for feature flags. `split` is for
-A/B tests. Pick deliberately.
-
-Error reporting is Sentry, following the canonical configuration in the
-infrastructure repo's `docs/monitoring.md` (the Honeybadger transition in
-[#2049](https://github.com/openaustralia/planningalerts/issues/2049) is
-complete and the gem is gone).
+Two conventions apply across the app. Service objects use a `self.call(...)`
+class method that calls an instance `call`; match it rather than inventing a
+variant. Two switching systems coexist and are easy to confuse: `flipper` is for
+feature flags and `split` is for A/B tests, so pick deliberately.
 
 ### Front end
 
@@ -334,9 +242,8 @@ ViewComponents. Two constraints on those:
   unexpected, rather than by silently falling back. Adding a variant means
   adding a branch.
 
-`doc/visual-design.md` holds the design intent and an inventory of every
-user-facing page. `doc/principles.md` holds the product principles, and "do
-less" at the top of that list is meant literally.
+`doc/visual-design.md` holds the design intent and `doc/principles.md` the
+product principles ("do less" is meant literally).
 
 ### Emails are generated, not hand-written
 
@@ -358,46 +265,20 @@ at <http://localhost:1080>.
 
 ### How email leaves the app
 
-Production mail is submitted over SMTP to OAF's [Postal](https://gitlab.com/openaustralia/infrastructure/-/blob/main/docs/POSTAL.md)
-server, `postal.oaf.org.au:2525`, with STARTTLS and certificate verification.
-PlanningAlerts has **two** Postal mail servers, and the split matters:
-
-- `planningalerts` carries alerts and every other transactional email. This is
-  OAF's highest-volume mail and produces a steady stream of hard bounces.
-- `planningalerts-comments` carries only `CommentMailer#notify_authority`, the
-  comments forwarded to councils. Postal's suppression list is per mail
-  server, so keeping council addresses off the server that alert bounces land
-  on means a council can never be silently suppressed by alert traffic
-  ([infrastructure ADR 0003](https://gitlab.com/openaustralia/infrastructure/-/blob/main/docs/adr/0003-planningalerts-gets-two-postal-mail-servers.md)).
-
-`CommentMailer` selects its server with `delivery_method_options: { mail_server:
-:planningalerts_comments }`; everything else takes the default. The credentials
-live under `postal.smtp.planningalerts.*` and
-`postal.smtp.planningalerts_comments.*` in the production credentials.
-
-The cutover from Cuttlefish is in progress
-([#2234](https://github.com/openaustralia/planningalerts/issues/2234)). Which
-system an email goes to is decided per delivery by the `postal_smtp` Flipper
-flag in `app/lib/postal_or_cuttlefish_smtp.rb`, registered as the production
-delivery method in `config/environments/production.rb`. Off means Cuttlefish.
-There is no actor at send time, so only the boolean and `percentage_of_time`
-gates apply. The flag, the delivery class and the `cuttlefish.*` credentials
-(apart from `webhook_key`, now unused) go in
-[#2346](https://github.com/openaustralia/planningalerts/issues/2346). The
-`/cuttlefish/event` webhook, `CuttlefishController`
-([#2236](https://github.com/openaustralia/planningalerts/issues/2236)) and the
-`X-Cuttlefish-*` headers
-([#2235](https://github.com/openaustralia/planningalerts/issues/2235)) are
-already gone. If the flag is turned back off, Cuttlefish will inline CSS again
-(stripping media queries), comments to councils lose the deny-list bypass, and
-nothing records delivery events for that mail.
-
-Delivery events come back as webhooks. Postal signs each `POST /postal/event`
-with a key published at its JWKS URL (`config.x.postal_jwks_url`), and
-`PostalController` verifies that before recording `last_delivered_at`,
-unsubscribing alerts on `MessageDeliveryFailed`/`MessageBounced`, and posting to
-Slack when a comment to a council fails or is held. Mailers tag outgoing mail
-with `X-Postal-Tag: alert-<id>` or `comment-<id>` so events map back to records.
+Production mail goes to OAF's Postal server over SMTP, through **two** mail
+servers. `CommentMailer#notify_authority` must keep using
+`delivery_method_options: { mail_server: :planningalerts_comments }`, so council
+addresses never share a suppression list with alert bounces. The `postal_smtp`
+Flipper flag decides per delivery whether mail goes to Postal or Cuttlefish (the
+cutover is in progress, [#2234](https://github.com/openaustralia/planningalerts/issues/2234)).
+If that flag is turned off, Cuttlefish inlines CSS again (stripping media
+queries), comments to councils lose the deny-list bypass, and nothing records
+delivery events for that mail.
+The flag is read in `app/lib/postal_or_cuttlefish_smtp.rb`. Delivery events
+return on the signed `POST /postal/event` webhook (`PostalController`), which
+maps them back to records using the `X-Postal-Tag` header the mailers set, so
+change the tags and the handler together. Details and credentials are in
+`docs/architecture.md`.
 
 ## The test harness makes some decisions for you
 
@@ -478,10 +359,11 @@ predates the current blue/green setup. Treat it as history.
 
 Nothing checks these for you, so keep them consistent by hand:
 
-- Service versions appear in both `.devcontainer/compose.yaml` and
-  `.github/workflows/rubyonrails.yml`, and both claim to match production.
-  Changing one means changing the other.
-- The four Sorbet-related pins in the `Gemfile` described above.
+- Service versions appear in `.devcontainer/compose.yaml`,
+  `.github/workflows/rubyonrails.yml` and `docs/setup.md`, and all claim to match
+  production. Changing one means changing the others.
+- The four Sorbet-related pins in the `Gemfile` described above, which
+  `docs/setup.md` also refers to (the `prism` workaround).
 - Maizzle sources, their compiled `.erb` output, and the `exclude` list in
   `.erb_lint.yml`.
 - The Postgres password in `.devcontainer/compose.yaml` and `config/database.yml`.
