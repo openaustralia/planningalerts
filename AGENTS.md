@@ -31,7 +31,8 @@ repository**. Both are inherited from
 the authority on branches, draft pull requests and commits. Read
 [`.github/CONTRIBUTING.md`](https://github.com/openaustralia/.github/blob/main/.github/CONTRIBUTING.md)
 there before opening anything. In short: branch off `main` as
-`feature/123-short-name` (Conventional Branch, with the issue number), open the
+`feature/123-short-name`, `bugfix/890-fix-pagination` or `doc/7391-clarify-setup-steps`
+(Conventional Branch, with the issue number), open the
 pull request as a draft, assign it to yourself, and take it out of draft only
 once the checks pass. Two rules are specific to agents: a human, not an
 agent, makes the Developer Certificate of Origin sign-off (`git commit -s`), and
@@ -61,12 +62,14 @@ running several worktrees at once are in [`docs/setup.md`](docs/setup.md). Run
 image have no `linux/arm64` build, and on Apple Silicon Docker Desktop needs
 "Use Rosetta for x86/amd64 emulation" switched on. Do not "helpfully" remove those
 `platform` keys. Service versions in `.devcontainer/compose.yaml` deliberately
-match production (PostGIS 15-3.4, Redis 6.2.6, Elasticsearch 7.17.7); keep them
-matched when you change one.
+match production; keep them matched when you change one (see "Platform and
+service versions" in `docs/setup.md`).
 
-Running more than one worktree needs its own `COMPOSE_PROJECT_NAME` and host
-ports in a gitignored `.env`, or the stacks share containers and data. See
-"Developing or testing on multiple worktrees in parallel" in `docs/setup.md`.
+Running more than one worktree needs its own `COMPOSE_PROJECT_NAME` and its own
+host ports (`WEB_PORT`, `POSTGRES_PORT`, `POSTFIX_PORT`, `MAILCATCHER_PORT`) in
+a gitignored `.env`, plus about 2 GB of free memory each, or the stacks share
+containers and data and fail with "port is already allocated". See "Developing
+or testing on multiple worktrees in parallel" in `docs/setup.md`.
 
 ## Commands
 
@@ -191,7 +194,12 @@ burst (`QueueUpJobsOverTimeService`), so a job that "runs daily" per
 `config/cron.yml` is really thousands of jobs trickling through the day. Every
 cron entry is written in `Australia/Sydney` while `config.time_zone` is `"UTC"`.
 The walkthrough, conventions and email delivery are in
-[`docs/architecture.md`](docs/architecture.md).
+[`docs/architecture.md`](docs/architecture.md). Error reporting is Sentry,
+configured as in the infrastructure repo's `docs/monitoring.md`.
+
+Documentation lives in two directories: `doc/` holds the product and policy
+docs (`principles.md`, `visual-design.md`, `data_retention_policy.md`), and
+`docs/` holds setup, architecture and the agent skill docs.
 
 ### Domain shapes worth knowing before you edit a model
 
@@ -344,9 +352,8 @@ predates the current blue/green setup. Treat it as history.
 Nothing checks these for you, so keep them consistent by hand:
 
 - Service versions appear in `.devcontainer/compose.yaml`,
-  `.github/workflows/rubyonrails.yml`, "Getting a working environment" above and
-  `docs/setup.md`, and all claim to match production. Changing one means
-  changing the others.
+  `.github/workflows/rubyonrails.yml` and `docs/setup.md`, and all claim to match
+  production. Changing one means changing the others.
 - The four Sorbet-related pins in the `Gemfile` described above, which
   `docs/setup.md` also refers to (the `prism` workaround).
 - Maizzle sources, their compiled `.erb` output, and the `exclude` list in

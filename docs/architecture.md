@@ -51,14 +51,9 @@ of every user-facing page. `doc/principles.md` holds the product principles, and
 ## Emails are generated
 
 Email templates are authored in Maizzle under `maizzle/src/templates` and
-compiled into the Rails tree. The generated files are listed in the `exclude`
-block of `.erb_lint.yml`, which is the reliable way to tell which ones they are:
-
-- `app/views/alert_mailer/alert.html.erb`
-- `app/views/devise/mailer/confirmation_instructions.html.erb`
-- `app/views/devise/mailer/reset_password_instructions.html.erb`
-- `app/views/devise/mailer/unlock_instructions.html.erb`
-- `app/views/users/activation_mailer/notify.html.erb`
+compiled into the Rails tree. The generated files are listed in "Emails are
+generated, not hand-written" in [`AGENTS.md`](../AGENTS.md), which is the one
+place that list is kept.
 
 To work on them, run `cd maizzle && npm run dev production` and preview at
 <http://localhost:3000/rails/mailers/>. All development mail goes to mailcatcher
