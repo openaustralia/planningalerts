@@ -12,6 +12,7 @@ result = {
   population_2021: authority.population_2021,
   wikidata_id: authority.wikidata_id,
   asgs_2021: authority.asgs_2021,
+  website_url: authority.website_url,
   # Selected instead of the boundary itself, which is large
   has_boundary: authority[:has_boundary],
   broken: authority.broken?,
@@ -31,7 +32,8 @@ if @stats
     total_count: applications.count,
     # The median raises for an authority with no applications
     median_per_week: (authority.median_new_applications_per_week if first_application_scraped_at),
-    github_issue: authority.github_issue&.slice(:github_repo, :github_number)
+    github_issue: authority.github_issue&.slice(:github_repo, :github_number),
+    alert_count: authority[:alert_count]
   )
 end
 

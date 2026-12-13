@@ -49,11 +49,14 @@ class Authority < ApplicationRecord
   # Active authorities split by the same rule as #broken?
   scope(:broken, -> { active.where.not(recent_application_condition) })
   scope(:working, -> { active.where(recent_application_condition) })
-  # Adds alert_count (active alerts linked to the authority) and last_new_application_at
+  # Active alerts linked to the authority, for a select
+  ALERT_COUNT_SQL = "(SELECT COUNT(*) FROM alerts WHERE alerts.authority_id = authorities.id AND NOT alerts.unsubscribed) AS alert_count"
+
+  # Adds alert_count and last_new_application_at
   scope(:with_alert_count_and_last_new_application, lambda {
     select(
       "authorities.*",
-      "(SELECT COUNT(*) FROM alerts WHERE alerts.authority_id = authorities.id AND NOT alerts.unsubscribed) AS alert_count",
+      ALERT_COUNT_SQL,
       "(SELECT MAX(first_date_scraped) FROM applications WHERE applications.authority_id = authorities.id) AS last_new_application_at"
     )
   })

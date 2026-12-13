@@ -7,8 +7,8 @@
     people given access can use it; anyone else gets a 401.
   </p>
   <p class="mt-4 text-xl text-navy">
-    Each authority includes its wikidata_id (the Wikidata item), asgs_2021 (the ABS local government area code), and
-    has_boundary, whether we have its boundary.
+    Each authority includes its wikidata_id (the Wikidata item), asgs_2021 (the ABS local government area code),
+    website_url (the council's website), and has_boundary, whether we have its boundary.
   </p>
   <code class="block my-8 text-xl break-all text-navy">
     <%= api_example_authorities_url_html(format: "json", key: api_key) %>
@@ -37,6 +37,7 @@
           <% c.with_item { "week_count, month_count and total_count: applications first collected in the last week, the last month, and ever" } %>
           <% c.with_item { "median_per_week: the median number of new applications in the weeks that had any" } %>
           <% c.with_item { "github_issue: the repository and number of the scraper's GitHub issue" } %>
+          <% c.with_item { "alert_count: how many active alerts are linked to the authority (those its boundary covers), to help decide which broken scraper to fix first" } %>
         <% end %>
         The dates and median are null for an authority with no applications, and github_issue is null when there is no issue.
       </dd>

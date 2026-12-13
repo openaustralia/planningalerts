@@ -29,10 +29,10 @@ class ApiController < ApplicationController
 
     # Limit what we're loading to stop the boundary data from getting loaded
     columns = %i[id state short_name full_name population_2021 updated_at morph_name scraper_authority_label broken_after_days
-                 wikidata_id asgs_2021]
+                 wikidata_id asgs_2021 website_url]
     columns << :last_scraper_run_log if @last_log_lines
     authorities = authorities.select(*columns, "boundary IS NOT NULL AS has_boundary")
-    authorities = authorities.includes(:github_issue) if @stats
+    authorities = authorities.select(Authority::ALERT_COUNT_SQL).includes(:github_issue) if @stats
 
     api_render_authorities(authorities, "Authorities")
   end
