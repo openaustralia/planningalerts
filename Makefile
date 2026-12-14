@@ -32,7 +32,7 @@ setup: services-up ## Install Ruby (with mise or rbenv), gems and the database t
 	  echo "Log in once, from outside this repo: cd ~ && sentry auth" >&2; \
 	fi
 
-# The stack is defined in .devcontainer/compose.yaml (see "Getting a working environment" in AGENTS.md).
+# The stack is defined in .devcontainer/compose.yaml (see "Getting a working environment" in AGENTS.md and docs/setup.md).
 # --wait returns once every service passes its healthcheck, so the next command can use them straight away.
 up: ## Start everything, including the app at http://localhost:3000, once it's ready
 	docker compose up --build --wait -d
