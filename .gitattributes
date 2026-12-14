@@ -4,3 +4,6 @@ config/credentials.yml.enc diff=rails_credentials
 # first. The hand-written sorbet/rbi/shims and sorbet/rbi/todo.rbi are not listed, so they show as normal.
 sorbet/rbi/gems/** linguist-generated=true
 sorbet/rbi/dsl/** linguist-generated=true
+
+# Apple Pay verification file must stay byte-exact: no newline or line-ending changes.
+public/.well-known/apple-developer-merchantid-domain-association -text
