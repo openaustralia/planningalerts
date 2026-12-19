@@ -6,7 +6,7 @@
 #
 # This is the canonical OAF release-tracking task, carried verbatim by each
 # collection's repo. The convention lives in the infrastructure repo's
-# docs/monitoring.md; change it there first, then update every copy.
+# wiki page operations/monitoring; change it there first, then update every copy.
 #
 # Runs locally on the deployer's machine (not the servers) because that's
 # where the Sentry CLI and the full git history live. Org/project defaults
@@ -45,7 +45,7 @@ namespace :sentry do
           won't be linked to it. The deploy itself has still succeeded.
 
           To fix this for future deploys, see "Monitoring" in the
-          infrastructure repo (docs/monitoring.md).
+          infrastructure repo (wiki page operations/monitoring).
           ********************************************************************
         WARNING
         next
@@ -53,7 +53,7 @@ namespace :sentry do
 
       # Matches the release auto-detected by the Ruby SDK from the REVISION
       # file that Capistrano writes. The Sentry environment is always the
-      # stage name (docs/monitoring.md).
+      # stage name (wiki page operations/monitoring).
       release = fetch(:current_revision)
       environment = fetch(:stage).to_s
 

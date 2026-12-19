@@ -318,7 +318,7 @@ Two independent switching systems coexist and are easy to confuse. `flipper`
 A/B tests. Pick deliberately.
 
 Error reporting is Sentry, following the canonical configuration in the
-infrastructure repo's `docs/monitoring.md` (the Honeybadger transition in
+infrastructure repo's wiki page `operations/monitoring` (the Honeybadger transition in
 [#2049](https://github.com/openaustralia/planningalerts/issues/2049) is
 complete and the gem is gone).
 
