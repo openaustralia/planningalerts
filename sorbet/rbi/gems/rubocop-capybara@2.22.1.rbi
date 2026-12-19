@@ -5,14 +5,71 @@
 # Please instead update this file by running `bin/tapioca gem rubocop-capybara`.
 
 
-# source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#3
+# source://rubocop-capybara//lib/rubocop/capybara/plugin.rb#5
 module RuboCop; end
+
+# source://rubocop-capybara//lib/rubocop/capybara/plugin.rb#6
+module RuboCop::Capybara; end
+
+# A plugin that integrates RuboCop Capybara with RuboCop's plugin system.
+#
+# source://rubocop-capybara//lib/rubocop/capybara/plugin.rb#8
+class RuboCop::Capybara::Plugin < ::LintRoller::Plugin
+  # :nocov:
+  #
+  # source://rubocop-capybara//lib/rubocop/capybara/plugin.rb#10
+  def about; end
+
+  # source://rubocop-capybara//lib/rubocop/capybara/plugin.rb#24
+  def rules(_context); end
+
+  # :nocov:
+  #
+  # @return [Boolean]
+  #
+  # source://rubocop-capybara//lib/rubocop/capybara/plugin.rb#20
+  def supported?(context); end
+end
+
+# Version information for the Capybara RuboCop plugin.
+#
+# source://rubocop-capybara//lib/rubocop/capybara/version.rb#6
+module RuboCop::Capybara::Version; end
+
+# source://rubocop-capybara//lib/rubocop/capybara/version.rb#7
+RuboCop::Capybara::Version::STRING = T.let(T.unsafe(nil), String)
 
 # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#4
 module RuboCop::Cop; end
 
 # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#5
 module RuboCop::Cop::Capybara; end
+
+# Specify the exact target to click on.
+#
+# In projects where accessibility needs to be considered,
+# it is crucial to specify the click target precisely.
+#
+# @example
+#   # bad
+#   click_link_or_button('foo')
+#   click_on('foo')
+#
+#   # good
+#   click_link('foo')
+#   click_button('foo')
+#
+# source://rubocop-capybara//lib/rubocop/cop/capybara/ambiguous_click.rb#20
+class RuboCop::Cop::Capybara::AmbiguousClick < ::RuboCop::Cop::Base
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/ambiguous_click.rb#24
+  def on_send(node); end
+end
+
+# source://rubocop-capybara//lib/rubocop/cop/capybara/ambiguous_click.rb#21
+RuboCop::Cop::Capybara::AmbiguousClick::MSG = T.let(T.unsafe(nil), String)
+
+# source://rubocop-capybara//lib/rubocop/cop/capybara/ambiguous_click.rb#22
+RuboCop::Cop::Capybara::AmbiguousClick::RESTRICT_ON_SEND = T.let(T.unsafe(nil), Array)
 
 # Help methods for capybara.
 #
@@ -31,7 +88,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
   # @param selector [String]
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#61
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#71
   def common_attributes?(selector); end
 
   # @api private
@@ -39,7 +96,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
   # @param option [Symbol]
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#125
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#135
   def include_option?(node, option); end
 
   # @api private
@@ -49,7 +106,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
   # @param attrs [Array<String>]
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#70
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#80
   def replaceable_attributes?(attrs); end
 
   # @api private
@@ -58,7 +115,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
   # @param attrs [Array<String>]
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#108
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#118
   def replaceable_element?(node, element, attrs); end
 
   # @api private
@@ -67,7 +124,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
   # @param element [String]
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#45
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#55
   def replaceable_option?(node, locator, element); end
 
   # @api private
@@ -75,21 +132,21 @@ module RuboCop::Cop::Capybara::CapybaraHelp
   # @param locator [String]
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#85
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#95
   def replaceable_pseudo_class?(pseudo_class, locator); end
 
   # @api private
   # @param locator [String]
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#96
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#106
   def replaceable_pseudo_class_not?(locator); end
 
   # @api private
   # @param locator [String]
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#76
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#86
   def replaceable_pseudo_classes?(locator); end
 
   # @api private
@@ -97,7 +154,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
   # @param attrs [Array<String>]
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#118
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#128
   def replaceable_to_link?(node, attrs); end
 
   class << self
@@ -110,7 +167,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
     # @param selector [String]
     # @return [Boolean]
     #
-    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#61
+    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#71
     def common_attributes?(selector); end
 
     # @api private
@@ -118,7 +175,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
     # @param option [Symbol]
     # @return [Boolean]
     #
-    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#125
+    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#135
     def include_option?(node, option); end
 
     # @api private
@@ -128,7 +185,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
     # @param attrs [Array<String>]
     # @return [Boolean]
     #
-    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#70
+    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#80
     def replaceable_attributes?(attrs); end
 
     # @api private
@@ -137,7 +194,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
     # @param attrs [Array<String>]
     # @return [Boolean]
     #
-    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#108
+    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#118
     def replaceable_element?(node, element, attrs); end
 
     # @api private
@@ -146,7 +203,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
     # @param element [String]
     # @return [Boolean]
     #
-    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#45
+    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#55
     def replaceable_option?(node, locator, element); end
 
     # @api private
@@ -154,21 +211,21 @@ module RuboCop::Cop::Capybara::CapybaraHelp
     # @param locator [String]
     # @return [Boolean]
     #
-    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#85
+    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#95
     def replaceable_pseudo_class?(pseudo_class, locator); end
 
     # @api private
     # @param locator [String]
     # @return [Boolean]
     #
-    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#96
+    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#106
     def replaceable_pseudo_class_not?(locator); end
 
     # @api private
     # @param locator [String]
     # @return [Boolean]
     #
-    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#76
+    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#86
     def replaceable_pseudo_classes?(locator); end
 
     # @api private
@@ -176,7 +233,7 @@ module RuboCop::Cop::Capybara::CapybaraHelp
     # @param attrs [Array<String>]
     # @return [Boolean]
     #
-    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#118
+    # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#128
     def replaceable_to_link?(node, attrs); end
   end
 end
@@ -184,19 +241,42 @@ end
 # @api private
 #
 # source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#9
+RuboCop::Cop::Capybara::CapybaraHelp::CAPYBARA_MATCHERS = T.let(T.unsafe(nil), Array)
+
+# @api private
+#
+# source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#19
 RuboCop::Cop::Capybara::CapybaraHelp::COMMON_OPTIONS = T.let(T.unsafe(nil), Array)
 
 # @api private
 #
-# source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#12
+# source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#16
+RuboCop::Cop::Capybara::CapybaraHelp::NEGATIVE_MATCHERS = T.let(T.unsafe(nil), Set)
+
+# @api private
+#
+# source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#14
+RuboCop::Cop::Capybara::CapybaraHelp::POSITIVE_MATCHERS = T.let(T.unsafe(nil), Set)
+
+# @api private
+#
+# source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#22
 RuboCop::Cop::Capybara::CapybaraHelp::SPECIFIC_OPTIONS = T.let(T.unsafe(nil), Hash)
 
 # @api private
 #
-# source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#35
+# source://rubocop-capybara//lib/rubocop/cop/capybara/mixin/capybara_help.rb#45
 RuboCop::Cop::Capybara::CapybaraHelp::SPECIFIC_PSEUDO_CLASSES = T.let(T.unsafe(nil), Array)
 
 # Checks for methods of button or link clicks.
+#
+# This cop is deprecated.
+# We plan to remove this in the next major version update to 3.0.
+#
+# The migration target is `Capybara/AmbiguousClick`.
+# It is only migration target when `EnforcedStyle: strict`.
+# If you are using this cop, please plan for migration.
+# There is no migration target when `EnforcedStyle: link_or_button`.
 #
 # By default, prefer to use `click_link_or_button` or `click_on`.
 # These methods offer a weaker coupling between the test and HTML,
@@ -222,47 +302,47 @@ RuboCop::Cop::Capybara::CapybaraHelp::SPECIFIC_PSEUDO_CLASSES = T.let(T.unsafe(n
 #   click_link('foo')
 #   click_button('foo')
 #
-# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#33
+# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#41
 class RuboCop::Cop::Capybara::ClickLinkOrButtonStyle < ::RuboCop::Cop::Base
   include ::RuboCop::Cop::ConfigurableEnforcedStyle
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#44
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#52
   def on_send(node); end
 
   private
 
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#69
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#81
   def link_or_button_method?(node); end
 
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#52
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#60
   def offense?(node); end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#57
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#65
   def offense_message(node); end
 
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#65
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#77
   def strict_method?(node); end
 end
 
-# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#41
+# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#49
 RuboCop::Cop::Capybara::ClickLinkOrButtonStyle::CLICK_LINK_OR_BUTTON = T.let(T.unsafe(nil), Array)
 
-# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#38
+# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#46
 RuboCop::Cop::Capybara::ClickLinkOrButtonStyle::MSG_CLICK_LINK_OR_BUTTON = T.let(T.unsafe(nil), String)
 
-# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#36
+# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#44
 RuboCop::Cop::Capybara::ClickLinkOrButtonStyle::MSG_STRICT = T.let(T.unsafe(nil), String)
 
-# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#42
+# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#50
 RuboCop::Cop::Capybara::ClickLinkOrButtonStyle::RESTRICT_ON_SEND = T.let(T.unsafe(nil), Array)
 
-# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#40
+# source://rubocop-capybara//lib/rubocop/cop/capybara/click_link_or_button_style.rb#48
 RuboCop::Cop::Capybara::ClickLinkOrButtonStyle::STRICT_METHODS = T.let(T.unsafe(nil), Array)
 
 # Css selector parser.
@@ -553,6 +633,51 @@ RuboCop::Cop::Capybara::CurrentPathExpectation::MSG = T.let(T.unsafe(nil), Strin
 # source://rubocop-capybara//lib/rubocop/cop/capybara/current_path_expectation.rb#37
 RuboCop::Cop::Capybara::CurrentPathExpectation::RESTRICT_ON_SEND = T.let(T.unsafe(nil), Array)
 
+# Enforces use of `first` instead of `all` with `first` or `[0]`.
+#
+# @example
+#
+#   # bad
+#   all('a').first
+#   all('a')[0]
+#   find('a', match: :first)
+#   all('a', match: :first)
+#
+#   # good
+#   first('a')
+#
+# source://rubocop-capybara//lib/rubocop/cop/capybara/find_all_first.rb#19
+class RuboCop::Cop::Capybara::FindAllFirst < ::RuboCop::Cop::Base
+  include ::RuboCop::Cop::RangeHelp
+  extend ::RuboCop::Cop::AutoCorrector
+
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/find_all_first.rb#27
+  def find_all_first?(param0 = T.unsafe(nil)); end
+
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/find_all_first.rb#35
+  def include_match_first?(param0 = T.unsafe(nil)); end
+
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/find_all_first.rb#39
+  def on_send(node); end
+
+  private
+
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/find_all_first.rb#46
+  def on_all_first(node); end
+
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/find_all_first.rb#59
+  def on_match_first(node); end
+
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/find_all_first.rb#70
+  def replaced_hash(hash); end
+end
+
+# source://rubocop-capybara//lib/rubocop/cop/capybara/find_all_first.rb#23
+RuboCop::Cop::Capybara::FindAllFirst::MSG = T.let(T.unsafe(nil), String)
+
+# source://rubocop-capybara//lib/rubocop/cop/capybara/find_all_first.rb#24
+RuboCop::Cop::Capybara::FindAllFirst::RESTRICT_ON_SEND = T.let(T.unsafe(nil), Array)
+
 # Checks for usage of deprecated style methods.
 #
 # @example when using `assert_style`
@@ -620,51 +745,83 @@ RuboCop::Cop::Capybara::MatchStyle::RESTRICT_ON_SEND = T.let(T.unsafe(nil), Arra
 # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#26
 class RuboCop::Cop::Capybara::NegationMatcher < ::RuboCop::Cop::Base
   include ::RuboCop::Cop::ConfigurableEnforcedStyle
+  include ::RuboCop::Cop::Capybara::CapybaraHelp
   extend ::RuboCop::Cop::AutoCorrector
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#50
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#41
   def have_no?(param0 = T.unsafe(nil)); end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#44
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#35
   def not_to?(param0 = T.unsafe(nil)); end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#55
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#46
   def on_send(node); end
 
   private
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#79
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#70
   def message(matcher); end
 
   # @return [Boolean]
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#69
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#60
   def offense?(node); end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#75
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#66
   def offense_range(node); end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#94
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#89
   def replaced_matcher(matcher); end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#85
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#76
   def replaced_runner; end
 end
 
 # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#31
-RuboCop::Cop::Capybara::NegationMatcher::CAPYBARA_MATCHERS = T.let(T.unsafe(nil), Array)
-
-# source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#30
 RuboCop::Cop::Capybara::NegationMatcher::MSG = T.let(T.unsafe(nil), String)
 
-# source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#38
-RuboCop::Cop::Capybara::NegationMatcher::NEGATIVE_MATCHERS = T.let(T.unsafe(nil), Set)
-
-# source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#36
-RuboCop::Cop::Capybara::NegationMatcher::POSITIVE_MATCHERS = T.let(T.unsafe(nil), Set)
-
-# source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#41
+# source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher.rb#32
 RuboCop::Cop::Capybara::NegationMatcher::RESTRICT_ON_SEND = T.let(T.unsafe(nil), Set)
+
+# Do not allow negative matchers to be used immediately after `visit`.
+#
+# @example
+#   # bad
+#   visit foo_path
+#   expect(page).to have_no_link('bar')
+#   expect(page).to have_css('a')
+#
+#   # good
+#   visit foo_path
+#   expect(page).to have_css('a')
+#   expect(page).to have_no_link('bar')
+#
+#   # bad
+#   visit foo_path
+#   expect(page).not_to have_link('bar')
+#   expect(page).to have_css('a')
+#
+#   # good
+#   visit foo_path
+#   expect(page).to have_css('a')
+#   expect(page).not_to have_link('bar')
+#
+# source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher_after_visit.rb#29
+class RuboCop::Cop::Capybara::NegationMatcherAfterVisit < ::RuboCop::Cop::Base
+  include ::RuboCop::Cop::Capybara::CapybaraHelp
+
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher_after_visit.rb#36
+  def negation_matcher?(param0 = T.unsafe(nil)); end
+
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher_after_visit.rb#43
+  def on_send(node); end
+end
+
+# source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher_after_visit.rb#32
+RuboCop::Cop::Capybara::NegationMatcherAfterVisit::MSG = T.let(T.unsafe(nil), String)
+
+# source://rubocop-capybara//lib/rubocop/cop/capybara/negation_matcher_after_visit.rb#33
+RuboCop::Cop::Capybara::NegationMatcherAfterVisit::RESTRICT_ON_SEND = T.let(T.unsafe(nil), Array)
 
 # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#6
 module RuboCop::Cop::Capybara::RSpec; end
@@ -700,7 +857,7 @@ module RuboCop::Cop::Capybara::RSpec::ExplicitHelper
   # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#149
   def predicate_matcher_name?(name); end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#180
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#181
   def replacement_matcher(node); end
 
   # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#176
@@ -753,22 +910,22 @@ class RuboCop::Cop::Capybara::RSpec::HaveSelector < ::RuboCop::Cop::Base
 
   private
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#80
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#81
   def default_selector; end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#65
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#66
   def deletion_range(first_argument, second_argument); end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#61
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#62
   def message_typed(type); end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#76
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#77
   def message_untyped; end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#52
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#53
   def on_select_with_type(node, type); end
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#70
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/have_selector.rb#71
   def on_select_without_type(node); end
 end
 
@@ -876,14 +1033,14 @@ RuboCop::Cop::Capybara::RSpec::InflectedHelper::MSG_INFLECTED = T.let(T.unsafe(n
 #   # good - the above code is rewritten to it by this cop
 #   expect(foo.matches_style?(bar: 'baz')).to be_truthy
 #
-# source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#238
+# source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#244
 class RuboCop::Cop::Capybara::RSpec::PredicateMatcher < ::RuboCop::Cop::Base
   include ::RuboCop::Cop::ConfigurableEnforcedStyle
   include ::RuboCop::Cop::Capybara::RSpec::InflectedHelper
   include ::RuboCop::Cop::Capybara::RSpec::ExplicitHelper
   extend ::RuboCop::Cop::AutoCorrector
 
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#246
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#252
   def on_send(node); end
 
   private
@@ -894,11 +1051,11 @@ class RuboCop::Cop::Capybara::RSpec::PredicateMatcher < ::RuboCop::Cop::Base
   #   foo 1, 2
   #   ^^^^^
   #
-  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#260
+  # source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#270
   def args_loc(send_node); end
 end
 
-# source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#244
+# source://rubocop-capybara//lib/rubocop/cop/capybara/rspec/predicate_matcher.rb#250
 RuboCop::Cop::Capybara::RSpec::PredicateMatcher::RESTRICT_ON_SEND = T.let(T.unsafe(nil), Array)
 
 # Checks for redundant `within find(...)` calls.
@@ -1217,14 +1374,14 @@ class RuboCop::Cop::Style::TrailingCommaInArguments < ::RuboCop::Cop::Base
   include ::RuboCop::Cop::ConfigurableEnforcedStyle
   include ::RuboCop::Cop::RangeHelp
 
-  # source://rubocop/1.65.1/lib/rubocop/cop/style/trailing_comma_in_arguments.rb#95
+  # source://rubocop/1.74.0/lib/rubocop/cop/style/trailing_comma_in_arguments.rb#98
   def on_csend(node); end
 
-  # source://rubocop/1.65.1/lib/rubocop/cop/style/trailing_comma_in_arguments.rb#95
+  # source://rubocop/1.74.0/lib/rubocop/cop/style/trailing_comma_in_arguments.rb#98
   def on_send(node); end
 
   class << self
-    # source://rubocop-capybara//lib/rubocop-capybara.rb#21
+    # source://rubocop-capybara//lib/rubocop-capybara.rb#19
     def autocorrect_incompatible_with; end
   end
 end
