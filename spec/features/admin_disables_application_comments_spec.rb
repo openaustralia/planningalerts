@@ -19,6 +19,8 @@ describe "Admin disables comments on an application" do
   it "doesn't show the admin link to other people" do
     visit application_path(application)
 
+    expect(page).to have_css("footer.oaf-footer")
+    expect(page).to have_css("h1", text: application.address)
     expect(page).to have_no_link("Admin", href: admin_application_path(application))
   end
 

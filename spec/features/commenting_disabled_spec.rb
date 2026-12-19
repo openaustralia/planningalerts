@@ -27,6 +27,8 @@ describe "Commenting disabled for a person" do
   it "doesn't invite them to comment when there are no comments" do
     visit application_path(application)
 
+    expect(page).to have_css("footer.oaf-footer")
+    expect(page).to have_css("h1", text: application.address)
     expect(page).to have_no_link("Make a comment now")
     expect(page).to have_no_link("Be the first to comment")
   end
@@ -36,6 +38,8 @@ describe "Commenting disabled for a person" do
 
     visit application_path(application)
 
+    expect(page).to have_css("footer.oaf-footer")
+    expect(page).to have_css("h1", text: application.address)
     expect(page).to have_no_link("Make a comment now")
     expect(page).to have_no_link("Add your own comment")
   end
@@ -43,6 +47,8 @@ describe "Commenting disabled for a person" do
   it "never shows the staff reason" do
     visit application_path(application)
 
+    expect(page).to have_css("footer.oaf-footer")
+    expect(page).to have_css("h1", text: application.address)
     expect(page).to have_no_content("Impersonating another person")
   end
 
