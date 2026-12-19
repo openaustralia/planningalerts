@@ -120,13 +120,13 @@ class WebSocket::Driver::Client < ::WebSocket::Driver::Hybi
   # source://websocket-driver//lib/websocket/driver/client.rb#11
   def headers; end
 
-  # source://websocket-driver//lib/websocket/driver/client.rb#60
+  # source://websocket-driver//lib/websocket/driver/client.rb#61
   def parse(chunk); end
 
-  # source://websocket-driver//lib/websocket/driver/client.rb#49
+  # source://websocket-driver//lib/websocket/driver/client.rb#50
   def proxy(origin, options = T.unsafe(nil)); end
 
-  # source://websocket-driver//lib/websocket/driver/client.rb#53
+  # source://websocket-driver//lib/websocket/driver/client.rb#54
   def start; end
 
   # Returns the value of attribute status.
@@ -134,18 +134,18 @@ class WebSocket::Driver::Client < ::WebSocket::Driver::Hybi
   # source://websocket-driver//lib/websocket/driver/client.rb#11
   def status; end
 
-  # source://websocket-driver//lib/websocket/driver/client.rb#45
+  # source://websocket-driver//lib/websocket/driver/client.rb#46
   def version; end
 
   private
 
-  # source://websocket-driver//lib/websocket/driver/client.rb#86
+  # source://websocket-driver//lib/websocket/driver/client.rb#87
   def fail_handshake(message); end
 
-  # source://websocket-driver//lib/websocket/driver/client.rb#77
+  # source://websocket-driver//lib/websocket/driver/client.rb#78
   def handshake_request; end
 
-  # source://websocket-driver//lib/websocket/driver/client.rb#93
+  # source://websocket-driver//lib/websocket/driver/client.rb#94
   def validate_handshake; end
 
   class << self
@@ -211,24 +211,30 @@ class WebSocket::Driver::Draft75 < ::WebSocket::Driver
   # source://websocket-driver//lib/websocket/driver/draft75.rb#5
   def initialize(socket, options = T.unsafe(nil)); end
 
-  # source://websocket-driver//lib/websocket/driver/draft75.rb#21
+  # source://websocket-driver//lib/websocket/driver/draft75.rb#31
   def close(reason = T.unsafe(nil), code = T.unsafe(nil)); end
 
-  # source://websocket-driver//lib/websocket/driver/draft75.rb#77
+  # source://websocket-driver//lib/websocket/driver/draft75.rb#91
   def frame(buffer, type = T.unsafe(nil), error_type = T.unsafe(nil)); end
 
-  # source://websocket-driver//lib/websocket/driver/draft75.rb#28
+  # source://websocket-driver//lib/websocket/driver/draft75.rb#38
   def parse(chunk); end
 
-  # source://websocket-driver//lib/websocket/driver/draft75.rb#17
+  # source://websocket-driver//lib/websocket/driver/draft75.rb#25
+  def start; end
+
+  # source://websocket-driver//lib/websocket/driver/draft75.rb#21
   def version; end
 
   private
 
-  # source://websocket-driver//lib/websocket/driver/draft75.rb#86
+  # source://websocket-driver//lib/websocket/driver/draft75.rb#106
+  def handle_buffered_body; end
+
+  # source://websocket-driver//lib/websocket/driver/draft75.rb#100
   def handshake_response; end
 
-  # source://websocket-driver//lib/websocket/driver/draft75.rb#92
+  # source://websocket-driver//lib/websocket/driver/draft75.rb#113
   def parse_leading_byte(octet); end
 end
 
@@ -239,33 +245,30 @@ class WebSocket::Driver::Draft76 < ::WebSocket::Driver::Draft75
   # source://websocket-driver//lib/websocket/driver/draft76.rb#7
   def initialize(socket, options = T.unsafe(nil)); end
 
-  # source://websocket-driver//lib/websocket/driver/draft76.rb#31
+  # source://websocket-driver//lib/websocket/driver/draft76.rb#21
   def close(reason = T.unsafe(nil), code = T.unsafe(nil)); end
 
-  # source://websocket-driver//lib/websocket/driver/draft76.rb#25
-  def start; end
-
-  # source://websocket-driver//lib/websocket/driver/draft76.rb#21
+  # source://websocket-driver//lib/websocket/driver/draft76.rb#17
   def version; end
 
   private
 
-  # source://websocket-driver//lib/websocket/driver/draft76.rb#78
+  # source://websocket-driver//lib/websocket/driver/draft76.rb#69
   def get_key_value(key); end
+
+  # source://websocket-driver//lib/websocket/driver/draft76.rb#54
+  def handle_buffered_body; end
 
   # @raise [ProtocolError]
   #
-  # source://websocket-driver//lib/websocket/driver/draft76.rb#41
+  # source://websocket-driver//lib/websocket/driver/draft76.rb#31
   def handshake_response; end
 
-  # source://websocket-driver//lib/websocket/driver/draft76.rb#56
+  # source://websocket-driver//lib/websocket/driver/draft76.rb#46
   def handshake_signature; end
 
-  # source://websocket-driver//lib/websocket/driver/draft76.rb#71
+  # source://websocket-driver//lib/websocket/driver/draft76.rb#62
   def parse_leading_byte(octet); end
-
-  # source://websocket-driver//lib/websocket/driver/draft76.rb#63
-  def send_handshake_body; end
 end
 
 # source://websocket-driver//lib/websocket/driver/draft76.rb#5
@@ -334,60 +337,63 @@ class WebSocket::Driver::Hybi < ::WebSocket::Driver
   # source://websocket-driver//lib/websocket/driver/hybi.rb#59
   def initialize(socket, options = T.unsafe(nil)); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#86
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#94
   def add_extension(extension); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#129
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#144
   def binary(message); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#142
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#157
   def close(reason = T.unsafe(nil), code = T.unsafe(nil)); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#159
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#174
   def frame(buffer, type = T.unsafe(nil), code = T.unsafe(nil)); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#91
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#99
   def parse(chunk); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#133
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#148
   def ping(message = T.unsafe(nil), &callback); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#138
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#153
   def pong(message = T.unsafe(nil)); end
+
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#86
+  def start; end
 
   # source://websocket-driver//lib/websocket/driver/hybi.rb#82
   def version; end
 
   private
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#339
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#354
   def check_frame_length; end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#350
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#365
   def emit_frame(buffer); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#398
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#413
   def emit_message; end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#272
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#287
   def fail(type, message); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#234
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#249
   def handshake_response; end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#328
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#343
   def parse_extended_length(buffer); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#311
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#326
   def parse_length(octet); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#278
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#293
   def parse_opcode(octet); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#198
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#213
   def send_frame(frame); end
 
-  # source://websocket-driver//lib/websocket/driver/hybi.rb#260
+  # source://websocket-driver//lib/websocket/driver/hybi.rb#275
   def shutdown(code, reason, error = T.unsafe(nil)); end
 
   class << self
@@ -814,15 +820,15 @@ class WebSocket::Driver::Server < ::WebSocket::Driver
   # source://websocket-driver//lib/websocket/driver/server.rb#38
   def version; end
 
-  # source://websocket-driver//lib/websocket/driver/server.rb#60
+  # source://websocket-driver//lib/websocket/driver/server.rb#61
   def write(buffer); end
 
   private
 
-  # source://websocket-driver//lib/websocket/driver/server.rb#66
+  # source://websocket-driver//lib/websocket/driver/server.rb#67
   def fail_request(message); end
 
-  # source://websocket-driver//lib/websocket/driver/server.rb#71
+  # source://websocket-driver//lib/websocket/driver/server.rb#72
   def open; end
 end
 
@@ -836,20 +842,23 @@ class WebSocket::Driver::StreamReader
   # source://websocket-driver//lib/websocket/driver/stream_reader.rb#8
   def initialize; end
 
-  # source://websocket-driver//lib/websocket/driver/stream_reader.rb#30
+  # source://websocket-driver//lib/websocket/driver/stream_reader.rb#34
   def each_byte; end
 
-  # source://websocket-driver//lib/websocket/driver/stream_reader.rb#13
+  # source://websocket-driver//lib/websocket/driver/stream_reader.rb#17
   def put(chunk); end
 
   # Read bytes from the data:
   #
-  # source://websocket-driver//lib/websocket/driver/stream_reader.rb#19
+  # source://websocket-driver//lib/websocket/driver/stream_reader.rb#23
   def read(length); end
+
+  # source://websocket-driver//lib/websocket/driver/stream_reader.rb#13
+  def size; end
 
   private
 
-  # source://websocket-driver//lib/websocket/driver/stream_reader.rb#41
+  # source://websocket-driver//lib/websocket/driver/stream_reader.rb#47
   def prune; end
 end
 
