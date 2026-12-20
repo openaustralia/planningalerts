@@ -1,8 +1,10 @@
-require:
+plugins:
   - rubocop-capybara
+  - rubocop-rake
+
+require:
   - rubocop-factory_bot
   - rubocop-rails
-  - rubocop-rake
   - rubocop-rspec
   - rubocop-rspec_rails
   - rubocop-sorbet
