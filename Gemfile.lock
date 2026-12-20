@@ -882,7 +882,7 @@ DEPENDENCIES
   net-imap
   nokogiri (>= 1.19.4)
   octokit
-  oj
+  oj (>= 3.17.7)
   paper_trail
   percy-capybara
   pg
