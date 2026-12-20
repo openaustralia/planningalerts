@@ -88,4 +88,10 @@ describe ApplicationHelper do
       expect(helper.crawler?("")).to be false
     end
   end
+
+  describe "#our_sanitize" do
+    it "removes style attributes" do
+      expect(helper.our_sanitize(%(<p style="background:url(javascript:alert(1))">Hi</p>))).to eql "<p>Hi</p>"
+    end
+  end
 end
