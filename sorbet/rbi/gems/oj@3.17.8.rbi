@@ -55,7 +55,7 @@ module Oj
     #
     # @param mimic_paths [Array] additional paths to add to the Ruby loaded features.
     #
-    # source://oj//lib/oj/mimic.rb#80
+    # source://oj//lib/oj/mimic.rb#79
     def mimic_loaded(mimic_paths = T.unsafe(nil)); end
 
     def object_load(*_arg0); end
@@ -150,7 +150,7 @@ class Oj::CStack; end
 # differences. These are the options that setup the custom mode to be like
 # the compat mode.
 #
-# source://oj//lib/oj/mimic.rb#12
+# source://oj//lib/oj/mimic.rb#11
 Oj::CUSTOM_MIMIC_JSON_OPTIONS = T.let(T.unsafe(nil), Hash)
 
 class Oj::Cache; end
@@ -230,14 +230,14 @@ class Oj::LoadError < ::Oj::Error; end
 # but in mimic we use a C struct to store defaults. This class creates a view
 # onto that struct.
 #
-# source://oj//lib/oj/mimic.rb#57
+# source://oj//lib/oj/mimic.rb#56
 class Oj::MimicDumpOption < ::Hash
   # @return [MimicDumpOption] a new instance of MimicDumpOption
   #
-  # source://oj//lib/oj/mimic.rb#58
+  # source://oj//lib/oj/mimic.rb#57
   def initialize; end
 
-  # source://oj//lib/oj/mimic.rb#68
+  # source://oj//lib/oj/mimic.rb#67
   def []=(key, value); end
 end
 
@@ -587,18 +587,18 @@ Oj::VERSION = T.let(T.unsafe(nil), String)
 
 # More monkey patches.
 #
-# source://oj//lib/oj/mimic.rb#282
+# source://oj//lib/oj/mimic.rb#281
 class String
   include ::Comparable
 
-  # source://oj//lib/oj/mimic.rb#289
+  # source://oj//lib/oj/mimic.rb#288
   def to_json_raw(*_arg0); end
 
-  # source://oj//lib/oj/mimic.rb#283
+  # source://oj//lib/oj/mimic.rb#282
   def to_json_raw_object; end
 
   class << self
-    # source://oj//lib/oj/mimic.rb#292
+    # source://oj//lib/oj/mimic.rb#291
     def json_create(obj); end
   end
 end

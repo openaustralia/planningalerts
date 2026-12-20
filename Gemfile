@@ -92,7 +92,7 @@ gem "nokogiri", ">= 1.19.4" # fix GHSA-5prr-v3j2-97mh (no CVE assigned)
 
 # Speed up json parsing
 # TODO: #2167 Double check where this is being used
-gem "oj"
+gem "oj", ">= 3.17.7" # fix advisory flagged by bundle-audit
 
 # For logging API calls to elasticsearch
 # We can't upgrade elasticsearch gem until we've upgraded the server
