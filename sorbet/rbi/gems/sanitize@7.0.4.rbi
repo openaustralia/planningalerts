@@ -11,14 +11,14 @@ class Sanitize
   #
   # @return [Sanitize] a new instance of Sanitize
   #
-  # source://sanitize//lib/sanitize.rb#91
+  # source://sanitize//lib/sanitize.rb#92
   def initialize(config = T.unsafe(nil)); end
 
   # Returns a sanitized copy of the given _html_ fragment.
   #
   # @deprecated Use {#fragment} instead.
   #
-  # source://sanitize//lib/sanitize.rb#134
+  # source://sanitize//lib/sanitize.rb#136
   def clean(html); end
 
   # Returns a sanitized copy of the given _html_ document.
@@ -29,7 +29,7 @@ class Sanitize
   #
   # @deprecated Use {#document} instead.
   #
-  # source://sanitize//lib/sanitize.rb#122
+  # source://sanitize//lib/sanitize.rb#124
   def clean_document(html); end
 
   # Sanitizes the given `Nokogiri::XML::Node` and all its children, modifying it
@@ -41,12 +41,12 @@ class Sanitize
   # @deprecated Use {#node!} instead.
   # @raise [ArgumentError]
   #
-  # source://sanitize//lib/sanitize.rb#150
+  # source://sanitize//lib/sanitize.rb#152
   def clean_node!(node); end
 
   # Returns the value of attribute config.
   #
-  # source://sanitize//lib/sanitize.rb#19
+  # source://sanitize//lib/sanitize.rb#20
   def config; end
 
   # Returns a sanitized copy of the given _html_ document.
@@ -55,12 +55,12 @@ class Sanitize
   # error will be raised. If this is undesirable, you should probably use
   # {#fragment} instead.
   #
-  # source://sanitize//lib/sanitize.rb#122
+  # source://sanitize//lib/sanitize.rb#124
   def document(html); end
 
   # Returns a sanitized copy of the given _html_ fragment.
   #
-  # source://sanitize//lib/sanitize.rb#134
+  # source://sanitize//lib/sanitize.rb#136
   def fragment(html); end
 
   # Sanitizes the given `Nokogiri::XML::Node` and all its children, modifying it
@@ -71,38 +71,76 @@ class Sanitize
   #
   # @raise [ArgumentError]
   #
-  # source://sanitize//lib/sanitize.rb#150
+  # source://sanitize//lib/sanitize.rb#152
   def node!(node); end
 
   private
 
   # Preprocesses HTML before parsing to remove undesirable Unicode chars.
   #
-  # source://sanitize//lib/sanitize.rb#174
+  # source://sanitize//lib/sanitize.rb#194
   def preprocess(html); end
 
-  # source://sanitize//lib/sanitize.rb#187
+  # Removes the children of _node_ if it's an HTML element whose text is
+  # serialized without escaping, such as `<xmp>`, and its text contains an end
+  # tag that would close the element early, since anything after the end tag
+  # would be parsed as markup.
+  #
+  # An HTML parser never produces an element like this, but one can be created
+  # programmatically, such as by adding text to an element before passing it
+  # to {#node!}.
+  #
+  # source://sanitize//lib/sanitize.rb#215
+  def remove_unsafe_unescaped_text!(node); end
+
+  # Returns the node at which to resume traversing the children of _parent_
+  # after CleanElement removed one of them, described by _removal_, which was
+  # preceded by _prev_ when traversal reached it. The nodes that took its place
+  # must be traversed, as must any siblings that a transformer moved it past
+  # before it was removed.
+  #
+  # source://sanitize//lib/sanitize.rb#229
+  def resume_after_removal(parent, prev, removal, stop, &block); end
+
+  # source://sanitize//lib/sanitize.rb#256
   def to_html(node); end
 
-  # source://sanitize//lib/sanitize.rb#191
+  # Runs each transformer on the given _node_. If the node was removed by the
+  # `CleanElement` transformer, returns a {Transformers::CleanElement::Removal}
+  # describing where it was. Otherwise returns `nil`.
+  #
+  # source://sanitize//lib/sanitize.rb#263
   def transform_node!(node, node_allowlist); end
 
   # Performs top-down traversal of the given node, operating first on the node
-  # itself, then traversing each child (if any) in order.
+  # itself, then traversing each child (if any) in order. Returns the result of
+  # yielding the node itself.
   #
-  # @yield [node]
-  #
-  # source://sanitize//lib/sanitize.rb#222
+  # source://sanitize//lib/sanitize.rb#299
   def traverse(node, &block); end
 
+  # Traverses the nodes in _parent_ that took the place of a node that was
+  # removed or replaced, which are the nodes between _previous_sibling_ and
+  # _next_sibling_. If either sibling is `nil` or is no longer in _parent_, the
+  # range extends to the beginning or end of _parent_'s children.
+  #
+  # source://sanitize//lib/sanitize.rb#316
+  def traverse_replacement(parent, previous_sibling, next_sibling, &block); end
+
+  # Traverses _node_ and each of its following siblings in _parent_, stopping
+  # before _stop_ or after the last sibling if _stop_ is `nil`.
+  #
+  # source://sanitize//lib/sanitize.rb#328
+  def traverse_siblings(parent, node, stop, &block); end
+
   class << self
-    # source://sanitize//lib/sanitize.rb#65
+    # source://sanitize//lib/sanitize.rb#66
     def clean(html, config = T.unsafe(nil)); end
 
-    # source://sanitize//lib/sanitize.rb#59
+    # source://sanitize//lib/sanitize.rb#60
     def clean_document(html, config = T.unsafe(nil)); end
 
-    # source://sanitize//lib/sanitize.rb#70
+    # source://sanitize//lib/sanitize.rb#71
     def clean_node!(node, config = T.unsafe(nil)); end
 
     # Returns a sanitized copy of the given full _html_ document, using the
@@ -112,18 +150,18 @@ class Sanitize
     # error will be raised. If this is undesirable, you should probably use
     # {#fragment} instead.
     #
-    # source://sanitize//lib/sanitize.rb#59
+    # source://sanitize//lib/sanitize.rb#60
     def document(html, config = T.unsafe(nil)); end
 
     # Returns a sanitized copy of the given _html_ fragment, using the settings in
     # _config_ if specified.
     #
-    # source://sanitize//lib/sanitize.rb#65
+    # source://sanitize//lib/sanitize.rb#66
     def fragment(html, config = T.unsafe(nil)); end
 
     # Sanitizes the given `Nokogiri::XML::Node` instance and all its children.
     #
-    # source://sanitize//lib/sanitize.rb#70
+    # source://sanitize//lib/sanitize.rb#71
     def node!(node, config = T.unsafe(nil)); end
   end
 end
@@ -135,12 +173,12 @@ class Sanitize::CSS
   #
   # @return [CSS] a new instance of CSS
   #
-  # source://sanitize//lib/sanitize/css.rb#81
+  # source://sanitize//lib/sanitize/css.rb#118
   def initialize(config = T.unsafe(nil)); end
 
   # Returns the value of attribute config.
   #
-  # source://sanitize//lib/sanitize/css.rb#7
+  # source://sanitize//lib/sanitize/css.rb#44
   def config; end
 
   # Sanitizes inline CSS style properties.
@@ -154,7 +192,7 @@ class Sanitize::CSS
   #   scss.properties("background: url(foo.png); color: #fff;")
   # @return [String] Sanitized CSS properties.
   #
-  # source://sanitize//lib/sanitize/css.rb#106
+  # source://sanitize//lib/sanitize/css.rb#143
   def properties(css); end
 
   # Sanitizes a full CSS stylesheet.
@@ -179,7 +217,7 @@ class Sanitize::CSS
   #   scss.stylesheet(css)
   # @return [String] Sanitized CSS stylesheet.
   #
-  # source://sanitize//lib/sanitize/css.rb#134
+  # source://sanitize//lib/sanitize/css.rb#172
   def stylesheet(css); end
 
   # Sanitizes the given Crass CSS parse tree and all its children, modifying
@@ -207,7 +245,7 @@ class Sanitize::CSS
   #   scss.tree!(tree)
   # @return [Array] Sanitized Crass CSS parse tree.
   #
-  # source://sanitize//lib/sanitize/css.rb#165
+  # source://sanitize//lib/sanitize/css.rb#203
   def tree!(tree); end
 
   protected
@@ -219,7 +257,7 @@ class Sanitize::CSS
   # declarations (such as the contents of a style rule) rather than in a list
   # of rules.
   #
-  # source://sanitize//lib/sanitize/css.rb#178
+  # source://sanitize//lib/sanitize/css.rb#218
   def at_rule!(rule, declarations:); end
 
   # Returns `true` if the given array of Crass nodes contains an invalid node
@@ -227,7 +265,7 @@ class Sanitize::CSS
   #
   # @return [Boolean]
   #
-  # source://sanitize//lib/sanitize/css.rb#214
+  # source://sanitize//lib/sanitize/css.rb#254
   def contains_invalid_node?(nodes); end
 
   # Returns `true` if the given array of Crass nodes contains a node at any
@@ -235,7 +273,7 @@ class Sanitize::CSS
   #
   # @return [Boolean]
   #
-  # source://sanitize//lib/sanitize/css.rb#220
+  # source://sanitize//lib/sanitize/css.rb#260
   def contains_node?(nodes); end
 
   # Returns `true` if the given CSS function name is an image-related function
@@ -243,7 +281,7 @@ class Sanitize::CSS
   #
   # @return [Boolean]
   #
-  # source://sanitize//lib/sanitize/css.rb#239
+  # source://sanitize//lib/sanitize/css.rb#279
   def image_function?(name); end
 
   # Passes the URL value of an @import rule to a block to ensure
@@ -251,7 +289,7 @@ class Sanitize::CSS
   #
   # @return [Boolean]
   #
-  # source://sanitize//lib/sanitize/css.rb#245
+  # source://sanitize//lib/sanitize/css.rb#285
   def import_url_allowed?(rule); end
 
   # Returns `true` if the given Crass node is a `:bad_url` or `:error` node.
@@ -269,13 +307,13 @@ class Sanitize::CSS
   #
   # @return [Boolean]
   #
-  # source://sanitize//lib/sanitize/css.rb#268
+  # source://sanitize//lib/sanitize/css.rb#308
   def invalid_node?(node); end
 
   # Sanitizes a CSS property node. Returns the sanitized node, or `nil` if the
   # current config doesn't allow this property.
   #
-  # source://sanitize//lib/sanitize/css.rb#274
+  # source://sanitize//lib/sanitize/css.rb#314
   def property!(prop); end
 
   # Sanitizes the given Crass CSS parse tree and all its children, modifying
@@ -284,24 +322,87 @@ class Sanitize::CSS
   # If _declarations_ is `true`, the tree is a list of declarations (such as
   # the contents of a style rule) rather than a list of rules.
   #
-  # source://sanitize//lib/sanitize/css.rb#347
+  # source://sanitize//lib/sanitize/css.rb#387
   def sanitize_tree!(tree, declarations:); end
 
-  # Returns `true` if the given node is an image-related function and contains
-  # only strings that use an allowlisted protocol.
+  # Inserts an empty comment between any two adjacent tokens in the given
+  # sanitized Crass tree that would otherwise be tokenized differently when
+  # the tree is stringified, modifying the tree in place. Returns the kind
+  # (see {#token_kinds}) of the last token that would be stringified.
+  #
+  # Crass discards comments when `:allow_comments` is `false` (and always
+  # discards comments in at-rule preludes), so tokens that were separated
+  # only by a comment in the original CSS are adjacent in the tree. Without
+  # a separator, a browser would tokenize the stringified CSS differently
+  # than Crass tokenized the original. For example, `u/**/rl(x)` would
+  # become the URL `url(x)` and bypass URL validation, and `//**/*` would
+  # become the start of a comment that could hide sanitized CSS and expose
+  # CSS that was hidden inside a string.
+  #
+  # Nodes are visited in the same order in which `Crass::Parser.stringify`
+  # stringifies them. _previous_ is the kind of the token that would be
+  # stringified immediately before _nodes_.
+  #
+  # source://sanitize//lib/sanitize/css.rb#461
+  def separate_tokens!(nodes, previous = T.unsafe(nil)); end
+
+  # Returns `true` if the given CSS function name is a substitution function
+  # whose value is determined by the browser at computed-value time. This
+  # includes calls to custom functions defined with `@function`, whose names
+  # begin with `--`.
   #
   # @return [Boolean]
   #
-  # source://sanitize//lib/sanitize/css.rb#454
+  # source://sanitize//lib/sanitize/css.rb#516
+  def substitution_function?(name); end
+
+  # Returns the kinds (see {FUSING_TOKEN_KINDS}) of the given Crass token as
+  # a two-element array. The first element is the kind that determines
+  # whether the token fuses with a preceding token, and the second is the
+  # kind that determines whether it fuses with a following token. Either may
+  # be `nil` if the token can't fuse in that direction.
+  #
+  # source://sanitize//lib/sanitize/css.rb#525
+  def token_kinds(token); end
+
+  # Returns `true` if the given CSS function name is a URL function like
+  # `url()` or `src()`.
+  #
+  # @return [Boolean]
+  #
+  # source://sanitize//lib/sanitize/css.rb#579
+  def url_function?(name); end
+
+  # Returns `true` if the given URL string uses an allowlisted protocol, or is
+  # relative and relative URLs are allowlisted.
+  #
+  # @return [Boolean]
+  #
+  # source://sanitize//lib/sanitize/css.rb#585
+  def url_protocol_allowed?(url); end
+
+  # Returns `true` if the given node is an image-related function in which
+  # every string at any depth (other than a MIME type in a `type()` function)
+  # uses an allowlisted protocol, and which contains no substitution functions
+  # (see {#substitution_function?}) at any depth.
+  #
+  # Substitution functions are rejected because their values aren't known
+  # until a browser computes them and could be URLs that use a disallowed
+  # protocol. For example, `image-set(var(--x) 1x)` would load an image from
+  # `http://example.com` if `--x` were set to `"http://example.com"`.
+  #
+  # @return [Boolean]
+  #
+  # source://sanitize//lib/sanitize/css.rb#646
   def valid_image?(node); end
 
   # Returns `true` if the given node (which may be of type `:url` or
   # `:function`, since the CSS syntax can produce both) uses an allowlisted
-  # protocol.
+  # protocol. A `:function` node may be either a `url()` or `src()` function.
   #
   # @return [Boolean]
   #
-  # source://sanitize//lib/sanitize/css.rb#407
+  # source://sanitize//lib/sanitize/css.rb#596
   def valid_url?(node); end
 
   class << self
@@ -315,7 +416,7 @@ class Sanitize::CSS
     #   Sanitize::CSS.properties("background: url(foo.png); color: #fff;")
     # @return [String] Sanitized CSS properties.
     #
-    # source://sanitize//lib/sanitize/css.rb#21
+    # source://sanitize//lib/sanitize/css.rb#58
     def properties(css, config = T.unsafe(nil)); end
 
     # Sanitizes a full CSS stylesheet.
@@ -339,7 +440,7 @@ class Sanitize::CSS
     #   Sanitize::CSS.stylesheet(css, Sanitize::Config::RELAXED)
     # @return [String] Sanitized CSS stylesheet.
     #
-    # source://sanitize//lib/sanitize/css.rb#46
+    # source://sanitize//lib/sanitize/css.rb#83
     def stylesheet(css, config = T.unsafe(nil)); end
 
     # Sanitizes the given Crass CSS parse tree and all its children, modifying
@@ -365,10 +466,36 @@ class Sanitize::CSS
     #   Sanitize::CSS.tree!(tree, Sanitize::Config::RELAXED)
     # @return [Array] Sanitized Crass CSS parse tree.
     #
-    # source://sanitize//lib/sanitize/css.rb#73
+    # source://sanitize//lib/sanitize/css.rb#110
     def tree!(tree, config = T.unsafe(nil)); end
   end
 end
+
+# Maps the kind of a token (see {#token_kinds}) to the kinds of tokens that,
+# if they immediately followed it, would be tokenized differently than
+# they were originally, as defined in the "Serialization" section of the
+# CSS Syntax spec. Token kinds are Crass token types, except that a `:delim`
+# token's kind is its value.
+#
+# For example, the ident `u` followed by the function token `rl(` would be
+# tokenized as the function token `url(`, and the delims `/` and `*` would
+# be tokenized as the start of a comment.
+#
+# https://drafts.csswg.org/css-syntax/#serialization
+#
+# source://sanitize//lib/sanitize/css.rb#22
+Sanitize::CSS::FUSING_TOKEN_KINDS = T.let(T.unsafe(nil), Hash)
+
+# Kinds of tokens (see {FUSING_TOKEN_KINDS}) that need to be separated from
+# a preceding ident-like token, such as an ident or a dimension.
+#
+# source://sanitize//lib/sanitize/css.rb#9
+Sanitize::CSS::IDENT_LIKE_FUSING_KINDS = T.let(T.unsafe(nil), Set)
+
+# Matches raw CSS text that ends with a hex escape, like `\72`.
+#
+# source://sanitize//lib/sanitize/css.rb#42
+Sanitize::CSS::TRAILING_HEX_ESCAPE = T.let(T.unsafe(nil), Regexp)
 
 # source://sanitize//lib/sanitize/config.rb#4
 module Sanitize::Config
@@ -413,7 +540,7 @@ Sanitize::Config::RELAXED = T.let(T.unsafe(nil), Hash)
 # source://sanitize//lib/sanitize/config/restricted.rb#5
 Sanitize::Config::RESTRICTED = T.let(T.unsafe(nil), Hash)
 
-# source://sanitize//lib/sanitize.rb#242
+# source://sanitize//lib/sanitize.rb#349
 class Sanitize::Error < ::StandardError; end
 
 # Matches one or more control characters that should be removed from HTML
@@ -422,7 +549,7 @@ class Sanitize::Error < ::StandardError; end
 # -   https://html.spec.whatwg.org/multipage/parsing.html#preprocessing-the-input-stream
 # -   https://infra.spec.whatwg.org/#control
 #
-# source://sanitize//lib/sanitize.rb#26
+# source://sanitize//lib/sanitize.rb#27
 Sanitize::REGEX_HTML_CONTROL_CHARACTERS = T.let(T.unsafe(nil), Regexp)
 
 # Matches one or more non-characters that should be removed from HTML before
@@ -431,7 +558,7 @@ Sanitize::REGEX_HTML_CONTROL_CHARACTERS = T.let(T.unsafe(nil), Regexp)
 # -   https://html.spec.whatwg.org/multipage/parsing.html#preprocessing-the-input-stream
 # -   https://infra.spec.whatwg.org/#noncharacter
 #
-# source://sanitize//lib/sanitize.rb#33
+# source://sanitize//lib/sanitize.rb#34
 Sanitize::REGEX_HTML_NON_CHARACTERS = T.let(T.unsafe(nil), Regexp)
 
 # Matches an attribute value that could be treated by a browser as a URL with
@@ -440,7 +567,7 @@ Sanitize::REGEX_HTML_NON_CHARACTERS = T.let(T.unsafe(nil), Regexp)
 # is encoded as an entity and even if it's an incomplete entity (which IE6 and
 # Opera will still parse).
 #
-# source://sanitize//lib/sanitize.rb#40
+# source://sanitize//lib/sanitize.rb#41
 Sanitize::REGEX_PROTOCOL = T.let(T.unsafe(nil), Regexp)
 
 # Matches one or more characters that should be stripped from HTML before
@@ -449,7 +576,7 @@ Sanitize::REGEX_PROTOCOL = T.let(T.unsafe(nil), Regexp)
 #
 # https://html.spec.whatwg.org/multipage/parsing.html#preprocessing-the-input-stream
 #
-# source://sanitize//lib/sanitize.rb#47
+# source://sanitize//lib/sanitize.rb#48
 Sanitize::REGEX_UNSUITABLE_CHARS = T.let(T.unsafe(nil), Regexp)
 
 # source://sanitize//lib/sanitize/transformers/clean_cdata.rb#4
@@ -487,7 +614,7 @@ end
 # source://sanitize//lib/sanitize/transformers/clean_cdata.rb#5
 Sanitize::Transformers::CleanCDATA = T.let(T.unsafe(nil), Proc)
 
-# source://sanitize//lib/sanitize/transformers/clean_comment.rb#28
+# source://sanitize//lib/sanitize/transformers/clean_comment.rb#33
 Sanitize::Transformers::CleanComment = T.let(T.unsafe(nil), Proc)
 
 # source://sanitize//lib/sanitize/transformers/clean_doctype.rb#5
@@ -497,10 +624,10 @@ Sanitize::Transformers::CleanDoctype = T.let(T.unsafe(nil), Proc)
 class Sanitize::Transformers::CleanElement
   # @return [CleanElement] a new instance of CleanElement
   #
-  # source://sanitize//lib/sanitize/transformers/clean_element.rb#73
+  # source://sanitize//lib/sanitize/transformers/clean_element.rb#95
   def initialize(config); end
 
-  # source://sanitize//lib/sanitize/transformers/clean_element.rb#104
+  # source://sanitize//lib/sanitize/transformers/clean_element.rb#126
   def call(env); end
 
   private
@@ -520,7 +647,7 @@ class Sanitize::Transformers::CleanElement
   #
   # @return [Boolean]
   #
-  # source://sanitize//lib/sanitize/transformers/clean_element.rb#285
+  # source://sanitize//lib/sanitize/transformers/clean_element.rb#352
   def invalid_select_descendant?(name, parent); end
 
   # Returns `true` if _node_ is a MathML or SVG element other than a
@@ -536,7 +663,7 @@ class Sanitize::Transformers::CleanElement
   #
   # @return [Boolean]
   #
-  # source://sanitize//lib/sanitize/transformers/clean_element.rb#302
+  # source://sanitize//lib/sanitize/transformers/clean_element.rb#369
   def orphaned_foreign_element?(node, name, parent); end
 
   # Returns `true` if _parent_ is a text content element, such as
@@ -549,14 +676,28 @@ class Sanitize::Transformers::CleanElement
   #
   # @return [Boolean]
   #
-  # source://sanitize//lib/sanitize/transformers/clean_element.rb#316
+  # source://sanitize//lib/sanitize/transformers/clean_element.rb#383
   def text_content_element?(parent); end
+
+  # Returns `true` if _node_ is in a namespace other than HTML, MathML, or
+  # SVG (such as the XHTML namespace).
+  #
+  # An HTML parser never produces an element like this, but one can be
+  # created programmatically. Nokogiri serializes it as if it were an HTML
+  # element, so browsers would parse it as one, but Nokogiri escapes its
+  # text even if it's an element like `<style>` or `<xmp>` whose contents
+  # browsers wouldn't unescape.
+  #
+  # @return [Boolean]
+  #
+  # source://sanitize//lib/sanitize/transformers/clean_element.rb#395
+  def unsupported_namespace?(node); end
 end
 
 # Maps the namespace URI of each foreign element type supported by HTML to
 # the name of its root element.
 #
-# source://sanitize//lib/sanitize/transformers/clean_element.rb#8
+# source://sanitize//lib/sanitize/transformers/clean_element.rb#17
 Sanitize::Transformers::CleanElement::FOREIGN_NAMESPACE_ROOTS = T.let(T.unsafe(nil), Hash)
 
 # Matches a valid HTML5 data attribute name. The unicode ranges included
@@ -573,43 +714,122 @@ Sanitize::Transformers::CleanElement::FOREIGN_NAMESPACE_ROOTS = T.let(T.unsafe(n
 #
 # https://html.spec.whatwg.org/multipage/dom.html#embedding-custom-non-visible-data-with-the-data-*-attributes
 #
-# source://sanitize//lib/sanitize/transformers/clean_element.rb#26
+# source://sanitize//lib/sanitize/transformers/clean_element.rb#35
 Sanitize::Transformers::CleanElement::REGEX_DATA_ATTR = T.let(T.unsafe(nil), Regexp)
+
+# Describes where an element removed by this transformer was, so that
+# Sanitize can find and traverse the nodes that took its place (its
+# children and any whitespace added around them): they're the nodes
+# between _previous_sibling_ and _next_sibling_ in _parent_. A `nil`
+# sibling means the range extends to the beginning or end of _parent_.
+#
+# @api private
+#
+# source://sanitize//lib/sanitize/transformers/clean_element.rb#13
+class Sanitize::Transformers::CleanElement::Removal < ::Struct
+  # Returns the value of attribute next_sibling
+  #
+  # @return [Object] the current value of next_sibling
+  def next_sibling; end
+
+  # Sets the attribute next_sibling
+  #
+  # @param value [Object] the value to set the attribute next_sibling to.
+  # @return [Object] the newly set value
+  def next_sibling=(_); end
+
+  # Returns the value of attribute parent
+  #
+  # @return [Object] the current value of parent
+  def parent; end
+
+  # Sets the attribute parent
+  #
+  # @param value [Object] the value to set the attribute parent to.
+  # @return [Object] the newly set value
+  def parent=(_); end
+
+  # Returns the value of attribute previous_sibling
+  #
+  # @return [Object] the current value of previous_sibling
+  def previous_sibling; end
+
+  # Sets the attribute previous_sibling
+  #
+  # @param value [Object] the value to set the attribute previous_sibling to.
+  # @return [Object] the newly set value
+  def previous_sibling=(_); end
+
+  class << self
+    def [](*_arg0); end
+    def inspect; end
+    def keyword_init?; end
+    def members; end
+    def new(*_arg0); end
+  end
+end
 
 # Maps `<select>` and related elements to the names of the elements that
 # browsers using legacy `<select>` parsing rules allow as their children.
 #
-# source://sanitize//lib/sanitize/transformers/clean_element.rb#30
+# source://sanitize//lib/sanitize/transformers/clean_element.rb#39
 Sanitize::Transformers::CleanElement::SELECT_CONTENT_MODEL = T.let(T.unsafe(nil), Hash)
 
-# Elements whose content is treated as unescaped text by HTML parsers.
+# Elements whose content is treated as unescaped text by HTML parsers and
+# whose text is serialized without escaping by Nokogiri's HTML5
+# serializer.
 #
-# source://sanitize//lib/sanitize/transformers/clean_element.rb#37
+# source://sanitize//lib/sanitize/transformers/clean_element.rb#48
 Sanitize::Transformers::CleanElement::UNESCAPED_TEXT_ELEMENTS = T.let(T.unsafe(nil), Set)
+
+# Maps the name of each element in {UNESCAPED_TEXT_ELEMENTS} that can be
+# closed by an end tag to a regex that matches an end tag that would
+# close it if it appeared in the element's serialized text.
+#
+# `<plaintext>` is excluded because nothing can close it.
+#
+# https://html.spec.whatwg.org/multipage/parsing.html#rawtext-end-tag-name-state
+#
+# source://sanitize//lib/sanitize/transformers/clean_element.rb#66
+Sanitize::Transformers::CleanElement::UNESCAPED_TEXT_END_TAGS = T.let(T.unsafe(nil), Hash)
 
 # Attributes that need additional escaping on `<a>` elements due to unsafe
 # libxml2 behavior.
 #
-# source://sanitize//lib/sanitize/transformers/clean_element.rb#50
+# source://sanitize//lib/sanitize/transformers/clean_element.rb#72
 Sanitize::Transformers::CleanElement::UNSAFE_LIBXML_ATTRS_A = T.let(T.unsafe(nil), Set)
 
 # Attributes that need additional escaping on all elements due to unsafe
 # libxml2 behavior.
 #
-# source://sanitize//lib/sanitize/transformers/clean_element.rb#56
+# source://sanitize//lib/sanitize/transformers/clean_element.rb#78
 Sanitize::Transformers::CleanElement::UNSAFE_LIBXML_ATTRS_GLOBAL = T.let(T.unsafe(nil), Set)
 
 # Mapping of original characters to escape sequences for characters that
 # should be escaped in attributes affected by unsafe libxml2 behavior.
 #
-# source://sanitize//lib/sanitize/transformers/clean_element.rb#64
+# source://sanitize//lib/sanitize/transformers/clean_element.rb#86
 Sanitize::Transformers::CleanElement::UNSAFE_LIBXML_ESCAPE_CHARS = T.let(T.unsafe(nil), Hash)
 
 # Regex that matches any single character that needs to be escaped in
 # attributes affected by unsafe libxml2 behavior.
 #
-# source://sanitize//lib/sanitize/transformers/clean_element.rb#71
+# source://sanitize//lib/sanitize/transformers/clean_element.rb#93
 Sanitize::Transformers::CleanElement::UNSAFE_LIBXML_ESCAPE_REGEX = T.let(T.unsafe(nil), Regexp)
+
+# Removes processing instructions, which aren't part of HTML.
+#
+# An HTML parser never produces a processing instruction node, but one can
+# be created programmatically before a node is passed to {Sanitize#node!}.
+# Nokogiri's HTML5 serializer omits the processing instruction's target and
+# doesn't escape its content, so content containing a `>` character would
+# be parsed as markup. Processing instructions are removed even if they're
+# allowlisted, since they can't be serialized safely. A processing
+# instruction without a parent (such as one passed to {Sanitize#node!})
+# can't be removed, so it's emptied instead.
+#
+# source://sanitize//lib/sanitize/transformers/clean_processing_instruction.rb#15
+Sanitize::Transformers::CleanProcessingInstruction = T.let(T.unsafe(nil), Proc)
 
 # Names of elements whose content is parsed as text rather than markup when
 # they're in the HTML namespace.
@@ -624,6 +844,13 @@ Sanitize::Transformers::CleanElement::UNSAFE_LIBXML_ESCAPE_REGEX = T.let(T.unsaf
 #
 # source://sanitize//lib/sanitize/transformers/clean_comment.rb#15
 Sanitize::Transformers::TEXT_CONTENT_ELEMENTS = T.let(T.unsafe(nil), Set)
+
+# Matches the content of a comment that would end the comment early when
+# serialized, since anything after the end of the comment would be parsed
+# as markup.
+#
+# source://sanitize//lib/sanitize/transformers/clean_comment.rb#31
+Sanitize::Transformers::UNSAFE_COMMENT_CONTENT = T.let(T.unsafe(nil), Regexp)
 
 # source://sanitize//lib/sanitize/version.rb#4
 Sanitize::VERSION = T.let(T.unsafe(nil), String)
