@@ -194,6 +194,8 @@ describe "Give feedback" do
 
       visit(application_path(application))
 
+      expect(page).to have_css("footer.oaf-footer")
+      expect(page).to have_css("h1", text: application.address)
       expect(page).to have_no_content("I think this is a really good ideas")
     end
   end
