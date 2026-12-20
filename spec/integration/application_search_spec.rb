@@ -10,11 +10,15 @@ describe Application, ".search" do
   include RealServiceHelpers
 
   around do |example|
-    with_real_http do
+    with_real_http(Rails.configuration.x.elasticsearch_url) do
       skip_unless_reachable("Elasticsearch") { Searchkick.client.cluster.health }
       example.run
       described_class.searchkick_index.delete if described_class.searchkick_index.exists?
     end
+  end
+
+  it "reads and writes the JSON with oj, as production does" do
+    expect(MultiJson.adapter.to_s).to eq "MultiJson::Adapters::Oj"
   end
 
   it "indexes applications and finds the matching one" do

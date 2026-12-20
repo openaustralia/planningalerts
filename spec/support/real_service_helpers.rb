@@ -18,10 +18,11 @@ module RealServiceHelpers
     skip "#{service} isn't reachable (#{e.class}: #{e.message}). `make test` starts it"
   end
 
-  # Lets HTTP requests through to the real server, rather than VCR or WebMock
-  def with_real_http(&block)
+  # Lets HTTP requests to the given URL's host through to the real server,
+  # rather than VCR or WebMock. Requests to any other host are still blocked.
+  def with_real_http(url, &block)
     VCR.turned_off(ignore_cassettes: true) do
-      WebMock.allow_net_connect!
+      WebMock.disable_net_connect!(allow: URI(url).host)
       block.call
     ensure
       # Back to WebMock's default, which nothing in spec_helper.rb changes
