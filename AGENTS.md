@@ -303,6 +303,14 @@ behave, and each one has bitten someone:
 - `ActionMailer::Base.deliveries` is cleared before every example as a
   workaround for feature specs not clearing it properly.
 
+`spec/integration` is the exception to the Searchkick and Flipper stubs: it
+searches through the real Elasticsearch and flips flags through the real Redis
+adapter, using `spec/support/real_service_helpers.rb` to let requests past VCR
+and WebMock. `make test` and CI start both services. Where one isn't reachable,
+such as Rails on the host, those specs skip with a message, except on CI, where
+they fail. `ELASTICSEARCH_URL` and `FLIPPER_REDIS_URL` override the Docker
+hostnames in `config/environments/test.rb`.
+
 Feature specs run headless Selenium and additionally assert accessibility with
 axe (`axe-core-rspec`) and take Percy visual snapshots. Percy needs
 `PERCY_TOKEN`, which CI supplies; locally the snapshot calls are inert. Factories
