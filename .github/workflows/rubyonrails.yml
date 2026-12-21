@@ -42,9 +42,24 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      # For spec/integration. Match production and .devcontainer/compose.yaml
+      elasticsearch:
+        image: elasticsearch:7.17.7
+        ports:
+          - 9200:9200
+        env:
+          discovery.type: single-node
+          ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+        options: >-
+          --health-cmd "curl -f http://localhost:9200/_cluster/health || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     env:
       RAILS_ENV: test
       DATABASE_URL: "postgis://postgres:postgres@localhost:5432/rails_test"
+      ELASTICSEARCH_URL: "http://localhost:9200"
+      FLIPPER_REDIS_URL: "redis://localhost:6379/12"
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
