@@ -196,7 +196,7 @@ burst (`QueueUpJobsOverTimeService`), so a job that "runs daily" per
 cron entry is written in `Australia/Sydney` while `config.time_zone` is `"UTC"`.
 The walkthrough, conventions and email delivery are in
 [`docs/architecture.md`](docs/architecture.md). Error reporting is Sentry,
-configured as in the infrastructure repo's `docs/monitoring.md`.
+configured as in the infrastructure repo's wiki page `operations/monitoring`.
 
 Documentation lives in two directories: `doc/` holds the product and policy
 docs (`principles.md`, `visual-design.md`, `data_retention_policy.md`), and
