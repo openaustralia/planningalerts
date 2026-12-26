@@ -310,6 +310,10 @@ are FactoryBot, all declared in a single `spec/factories.rb`.
 
 ## Linting quirks
 
+Qlty (`.qlty/qlty.toml`) runs RuboCop plus checks for the other file types. `qlty check` covers the files your branch
+changes. RuboCop formats Ruby, and `.editorconfig` covers everything else. Qlty can't read `Gemfile.lock`, so when you
+update RuboCop or its plugins, change the versions in `.qlty/qlty.toml` to match. CI also uploads spec coverage to Qlty.
+
 RuboCop is the authority on style; do not apply personal preferences over it.
 Some settings in `.rubocop.yml` exist for reasons worth knowing:
 
