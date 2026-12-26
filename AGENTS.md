@@ -18,9 +18,9 @@ So when data looks wrong, the cause is often a scraper rather than anything
 here.
 
 Rails 7.2 on Ruby 3.3.14, PostgreSQL with PostGIS, Elasticsearch via Searchkick,
-Redis, and Sidekiq. `config/application.rb` still runs `config.load_defaults 7.1`;
-`config/initializers/new_framework_defaults_7_2.rb` lists the 7.2 defaults not yet
-adopted. `config/initializers/message_serializer.rb` keeps reading old Marshal-signed
+Redis, and Sidekiq. `config/application.rb` runs `config.load_defaults 7.2`, with a
+few overrides below it (for example, YJIT stays off for now, #2380).
+`config/initializers/message_serializer.rb` keeps reading old Marshal-signed
 messages for now.
 
 ## Contributing, branches and commits
@@ -135,7 +135,7 @@ specs and RuboCop on save.
 
 ## Sorbet is not optional here
 
-**All 158 `.rb` files in `app/` and `lib/` carry `# typed: strict`.** There are
+**Every `.rb` file in `app/` and `lib/` carries `# typed: strict`.** There are
 no exceptions, so a new file without a sigil and full signatures will fail
 `bin/rake ci:type`. In practice that means every new class gets
 `# typed: strict`, `# frozen_string_literal: true`, `extend T::Sig`, and a
@@ -235,7 +235,7 @@ feature flags and `split` is for A/B tests, so pick deliberately.
 Views are ERB with Tailwind, and reusable markup goes in `app/components` as
 ViewComponents. Two constraints on those:
 
-- **ViewComponent is 4.12, so `initialize` must call `super()` with explicit
+- **In a ViewComponent, `initialize` must call `super()` with explicit
   empty parens.** A bare `super` forwards the component's keyword arguments to
   `ViewComponent::Base#initialize` and raises `ArgumentError`.
 - Colours and sizes are validated by `case` statements that `raise` on anything
@@ -316,9 +316,9 @@ Some settings in `.rubocop.yml` exist for reasons worth knowing:
 - **`Naming/BlockForwarding: explicit`** is deliberately enabled because Ruby's
   anonymous block forwarding is not compatible with Sorbet. Write `&block`.
 - Double-quoted strings are enforced, including in multi-line strings.
-- `Layout/LineLength` and the whole `Metrics/*` family are disabled, with
-  `TODO`s about re-enabling. Long methods are not a lint failure, which is not
-  the same as being encouraged.
+- `Layout/LineLength` and the `Metrics/*` length and complexity cops are
+  disabled, with notes about re-enabling them. Long methods are not a lint
+  failure, which is not the same as being encouraged.
 - `bin/*`, `config/*`, `db/migrate/*`, `vendor/**/*` and `maizzle/**/*` are
   excluded entirely, so `config/application.rb` is `# typed: false` and
   unformatted on purpose.
@@ -337,11 +337,13 @@ lowering the warning level.
 
 ## Deployment
 
-Capistrano, from `main`, to two EC2 web servers:
+Capistrano, from `main`, to production, which is blue/green. `BLUE_GREEN` picks
+the environment (`blue`, `green`, `active` or `idle`):
 
 ```sh
-bundle exec cap production deploy
-bundle exec cap staging --set branch=my-branch deploy
+BLUE_GREEN=idle bundle exec cap production deploy     # not taking traffic
+BLUE_GREEN=active bundle exec cap production deploy   # app-only change, straight to live
+PRODUCTION_BRANCH=my-branch BLUE_GREEN=idle bundle exec cap production deploy
 ```
 
 Deploys record a release in Sentry through a Capistrano hook that shells out to
@@ -374,7 +376,8 @@ Nothing checks these for you, so keep them consistent by hand:
   ruby-build release new enough to have a recipe for that Ruby, or the build fails with "definition not found", so
   move it forward when you move Ruby.
 - `.ruby-version` and the Ruby actually installed on the servers, which is
-  managed from the separate `oaf/infrastructure` Ansible repository you probably
+  managed from the separate `openaustralia/infrastructure` repository on GitLab
+  (Ansible), which you probably
   cannot see from here. Treat the mechanism described in `README.md` as history
   rather than instructions, since that runbook predates the current blue/green
   deploy; confirm how Ruby versions reach the servers today before relying on
