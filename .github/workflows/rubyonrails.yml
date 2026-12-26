@@ -11,6 +11,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 # Pinned to ubuntu-24.04 because setup-ruby has no prebuilt Ruby 3.3.4 for
 # ubuntu-26.04, which ubuntu-latest moved to in November 2026
 jobs:
