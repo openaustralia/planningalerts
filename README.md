@@ -4,8 +4,7 @@
 
 <h3 align="center">Find out and have your say about development applications in your area</h3>
 
-<p align="center">This is the code for the <a href="https://www.planningalerts.org.au/">web application</a> side of things, written using Ruby on Rails.</p>
-
+<p align="center">This is the code for <a href="https://www.planningalerts.org.au/">planningalerts.org.au</a>, written using Ruby on Rails.</p>
 <p align="center">
   <a href="https://www.planningalerts.org.au"><b>Website</b></a> ·
   <a href="#getting-started">Getting started</a> ·
