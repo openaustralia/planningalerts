@@ -358,7 +358,7 @@ committed.** A missing or unauthenticated CLI prints a warning and skips the
 release rather than failing the deploy, so a quiet deploy is not proof it
 worked.
 
-The Ruby upgrade runbook in `README.md` is explicitly marked out of date; it
+The Ruby upgrade runbook in `docs/deployment.md` is explicitly marked out of date; it
 predates the current blue/green setup. Treat it as history.
 
 ## Things that reference each other
@@ -382,7 +382,7 @@ Nothing checks these for you, so keep them consistent by hand:
 - `.ruby-version` and the Ruby actually installed on the servers, which is
   managed from the separate `openaustralia/infrastructure` repository on GitLab
   (Ansible), which you probably
-  cannot see from here. Treat the mechanism described in `README.md` as history
+  cannot see from here. Treat the mechanism described in `docs/deployment.md` as history
   rather than instructions, since that runbook predates the current blue/green
   deploy; confirm how Ruby versions reach the servers today before relying on
   it.
