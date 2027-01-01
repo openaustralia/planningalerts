@@ -222,7 +222,7 @@ GEM
     csv (3.3.0)
     dalli (3.2.17)
       logger
-    date (3.6.0)
+    date (3.7.1)
     dbf (4.3.2)
       csv
     debug_inspector (1.2.0)
@@ -416,7 +416,7 @@ GEM
       uri (>= 0.11.1)
     net-http-persistent (4.0.8)
       connection_pool (>= 2.2.4, < 4)
-    net-imap (0.6.8)
+    net-imap (0.6.9)
       date
       net-protocol
     net-pop (0.1.2)
