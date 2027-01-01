@@ -12,14 +12,8 @@ module FFI
   def custom_typedefs; end
 
   class << self
-    # Add a definition type to type definitions.
-    #
-    # The type definition is local per Ractor.
-    #
-    # @param old [Type, DataConverter, Symbol] type definition used by {FFI.find_type}
-    # @param add [Symbol] new type definition's name to add
-    # @return [Type]
-    #
+    def _async_cb_dispatcher_atfork_child; end
+
     # source://ffi//lib/ffi/types.rb#62
     def add_typedef(old, add); end
 
@@ -63,6 +57,11 @@ module FFI
     #
     # source://ffi//lib/ffi/library.rb#46
     def map_library_name(lib); end
+
+    # This is for FFI internal use only.
+    #
+    # source://ffi//lib/ffi/compat.rb#50
+    def shareable_proc(**_kwargs, &block); end
 
     # Get +type+ size, in bytes.
     #
@@ -343,21 +342,31 @@ class FFI::AutoPointer < ::FFI::Pointer
   # @raise [FrozenError]
   # @return [Boolean] +autorelease+
   #
-  # source://ffi//lib/ffi/autopointer.rb#101
+  # source://ffi//lib/ffi/autopointer.rb#107
   def autorelease=(autorelease); end
 
   # Get +autorelease+ property. See {Pointer Autorelease section at Pointer}.
   #
   # @return [Boolean] +autorelease+
   #
-  # source://ffi//lib/ffi/autopointer.rb#108
+  # source://ffi//lib/ffi/autopointer.rb#114
   def autorelease?; end
+
+  # @raise [RuntimeError]
+  #
+  # source://ffi//lib/ffi/autopointer.rb#92
+  def clone; end
+
+  # @raise [RuntimeError]
+  #
+  # source://ffi//lib/ffi/autopointer.rb#92
+  def dup; end
 
   # Free the pointer.
   #
   # @return [nil]
   #
-  # source://ffi//lib/ffi/autopointer.rb#94
+  # source://ffi//lib/ffi/autopointer.rb#100
   def free; end
 
   class << self
@@ -368,7 +377,7 @@ class FFI::AutoPointer < ::FFI::Pointer
     # @overload self.from_native
     # @return [AutoPointer]
     #
-    # source://ffi//lib/ffi/autopointer.rb#175
+    # source://ffi//lib/ffi/autopointer.rb#181
     def from_native(val, ctx); end
 
     # Return native type of AutoPointer.
@@ -378,7 +387,7 @@ class FFI::AutoPointer < ::FFI::Pointer
     # @raise [RuntimeError] if class does not implement a +#release+ method
     # @return [Type::POINTER]
     #
-    # source://ffi//lib/ffi/autopointer.rb#161
+    # source://ffi//lib/ffi/autopointer.rb#167
     def native_type; end
   end
 end
@@ -389,7 +398,7 @@ end
 #
 #   All subclasses of Releaser should define a +#release(ptr)+ method.
 #
-# source://ffi//lib/ffi/autopointer.rb#116
+# source://ffi//lib/ffi/autopointer.rb#122
 class FFI::AutoPointer::Releaser
   # A new instance of Releaser.
   #
@@ -397,33 +406,33 @@ class FFI::AutoPointer::Releaser
   # @param proc [#call]
   # @return [nil]
   #
-  # source://ffi//lib/ffi/autopointer.rb#123
+  # source://ffi//lib/ffi/autopointer.rb#129
   def initialize(ptr, proc); end
 
   # Returns the value of attribute autorelease.
   #
-  # source://ffi//lib/ffi/autopointer.rb#117
+  # source://ffi//lib/ffi/autopointer.rb#123
   def autorelease; end
 
   # Sets the attribute autorelease
   #
   # @param value the value to set the attribute autorelease to.
   #
-  # source://ffi//lib/ffi/autopointer.rb#117
+  # source://ffi//lib/ffi/autopointer.rb#123
   def autorelease=(_arg0); end
 
   # Release pointer if +autorelease+ is set.
   #
   # @param args
   #
-  # source://ffi//lib/ffi/autopointer.rb#142
+  # source://ffi//lib/ffi/autopointer.rb#148
   def call(*args); end
 
   # Free pointer.
   #
   # @return [nil]
   #
-  # source://ffi//lib/ffi/autopointer.rb#131
+  # source://ffi//lib/ffi/autopointer.rb#137
   def free; end
 
   # Release +ptr+ by using Proc or Method defined at +ptr+
@@ -432,7 +441,7 @@ class FFI::AutoPointer::Releaser
   # @param ptr [Pointer]
   # @return [nil]
   #
-  # source://ffi//lib/ffi/autopointer.rb#151
+  # source://ffi//lib/ffi/autopointer.rb#157
   def release(ptr); end
 end
 
@@ -715,7 +724,9 @@ class FFI::Function < ::FFI::Pointer
 
   def initialize(*_arg0); end
 
-  # source://ffi//lib/ffi/function.rb#57
+  # Use a workaround for https://github.com/libffi/libffi/issues/905
+  #
+  # source://ffi//lib/ffi/function.rb#80
   def attach(mod, name); end
 
   def autorelease; end
@@ -751,9 +762,9 @@ end
 # Stash the Function in a module variable so it can be inspected by attached_functions.
 # On CRuby it also ensures that it does not get garbage collected.
 #
-# source://ffi//lib/ffi/function.rb#56
+# source://ffi//lib/ffi/function.rb#79
 module FFI::Function::RegisterAttach
-  # source://ffi//lib/ffi/function.rb#57
+  # source://ffi//lib/ffi/function.rb#80
   def attach(mod, name); end
 end
 
@@ -805,6 +816,31 @@ module FFI::LastError
     def error; end
     def error=(_arg0); end
   end
+end
+
+# source://ffi//lib/ffi/ffi.rb#63
+module FFI::LegacyForkTracking; end
+
+# source://ffi//lib/ffi/ffi.rb#84
+module FFI::LegacyForkTracking::IOExt
+  # source://ffi//lib/ffi/ffi.rb#85
+  def popen(*args); end
+end
+
+# source://ffi//lib/ffi/ffi.rb#64
+module FFI::LegacyForkTracking::KernelExt
+  # source://ffi//lib/ffi/ffi.rb#65
+  def fork; end
+end
+
+# source://ffi//lib/ffi/ffi.rb#79
+module FFI::LegacyForkTracking::KernelExtPrivate
+  include ::FFI::LegacyForkTracking::KernelExt
+
+  private
+
+  # source://ffi//lib/ffi/ffi.rb#65
+  def fork; end
 end
 
 # This module is the base to use native functions.
@@ -969,7 +1005,7 @@ module FFI::Library
   # Freeze all definitions of the module
   #
   # This freezes the module's definitions, so that it can be used in a Ractor.
-  # No further methods or variables can be attached and no further enums or typedefs can be created in this module afterwards.
+  # No further functions or variables can be attached and no further enums or typedefs can be created in this module afterwards.
   #
   # source://ffi//lib/ffi/library.rb#568
   def freeze; end
@@ -1156,6 +1192,12 @@ class FFI::MemoryPointer < ::FFI::Pointer
   class << self
     def from_string(_arg0); end
   end
+end
+
+# source://ffi//lib/ffi/ffi.rb#53
+module FFI::ModernForkTracking
+  # source://ffi//lib/ffi/ffi.rb#54
+  def _fork; end
 end
 
 FFI::NativeLibrary = FFI::DynamicLibrary
@@ -1754,7 +1796,7 @@ class FFI::StructByReference
   # Always get {FFI::Type}::POINTER.
   #
   # source://ffi//lib/ffi/struct_by_reference.rb#47
-  def native_type; end
+  def native_type(_type = T.unsafe(nil)); end
 
   # Returns the value of attribute struct_class.
   #
@@ -2135,4 +2177,12 @@ class FFI::VariadicInvoker
   def param_types; end
 
   def return_type; end
+end
+
+module Process
+  extend ::Dalli::PIDCache::CoreExt
+  extend ::FFI::ModernForkTracking
+  extend ::ConnectionPool::ForkTracker
+  extend ::RedisClient::PIDCache::CoreExt
+  extend ::ActiveSupport::ForkTracker::CoreExt
 end

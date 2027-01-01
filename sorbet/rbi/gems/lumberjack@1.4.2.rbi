@@ -14,6 +14,7 @@ end
 module Lumberjack
   class << self
     # Contexts can be used to store tags that will be attached to all log entries in the block.
+    # The context will apply to all Lumberjack loggers that are used within the block.
     #
     # If this method is called with a block, it will set a logging context for the scope of a block.
     # If there is already a context in scope, a new one will be created that inherits
@@ -24,21 +25,21 @@ module Lumberjack
     #
     # @return [Lumberjack::Context] The current context if called without a block.
     #
-    # source://lumberjack//lib/lumberjack.rb#64
+    # source://lumberjack//lib/lumberjack.rb#71
     def context(&block); end
 
     # Return true if inside a context block.
     #
     # @return [Boolean]
     #
-    # source://lumberjack//lib/lumberjack.rb#90
+    # source://lumberjack//lib/lumberjack.rb#97
     def context?; end
 
     # Return the tags from the current context or nil if there are no tags.
     #
     # @return [Hash, nil]
     #
-    # source://lumberjack//lib/lumberjack.rb#97
+    # source://lumberjack//lib/lumberjack.rb#104
     def context_tags; end
 
     # Set tags on the current context
@@ -46,7 +47,7 @@ module Lumberjack
     # @param tags [Hash] The tags to set.
     # @return [void]
     #
-    # source://lumberjack//lib/lumberjack.rb#106
+    # source://lumberjack//lib/lumberjack.rb#113
     def tag(tags); end
 
     # Define a unit of work within a block. Within the block supplied to this
@@ -59,17 +60,19 @@ module Lumberjack
     # For the common use case of treating a single web request as a unit of work, see the
     # Lumberjack::Rack::UnitOfWork class.
     #
+    # @deprecated Use tags instead. This will be removed in version 2.0.
     # @param id [String] The id for the unit of work.
     # @return [void]
     #
-    # source://lumberjack//lib/lumberjack.rb#39
+    # source://lumberjack//lib/lumberjack.rb#42
     def unit_of_work(id = T.unsafe(nil)); end
 
     # Get the UniqueIdentifier for the current unit of work.
     #
+    # @deprecated Use tags instead. This will be removed in version 2.0.
     # @return [String, nil] The id for the current unit of work.
     #
-    # source://lumberjack//lib/lumberjack.rb#50
+    # source://lumberjack//lib/lumberjack.rb#56
     def unit_of_work_id; end
 
     # Set the context to use within a block.
@@ -77,7 +80,7 @@ module Lumberjack
     # @param context [Lumberjack::Context] The context to use within the block.
     # @return [Object] The result of the block.
     #
-    # source://lumberjack//lib/lumberjack.rb#77
+    # source://lumberjack//lib/lumberjack.rb#84
     def use_context(context, &block); end
   end
 end
@@ -97,7 +100,7 @@ class Lumberjack::Context
   # @param key [String, Symbol] The tag key.
   # @return [Object] The tag value.
   #
-  # source://lumberjack//lib/lumberjack/context.rb#28
+  # source://lumberjack//lib/lumberjack/context.rb#27
   def [](key); end
 
   # Set a context tag.
@@ -106,14 +109,22 @@ class Lumberjack::Context
   # @param value [Object] The tag value.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/context.rb#37
+  # source://lumberjack//lib/lumberjack/context.rb#36
   def []=(key, value); end
+
+  # Remove tags from the context.
+  #
+  # @param keys [Array<String, Symbol>] The tag keys to remove.
+  # @return [void]
+  #
+  # source://lumberjack//lib/lumberjack/context.rb#44
+  def delete(*keys); end
 
   # Clear all the context data.
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/context.rb#44
+  # source://lumberjack//lib/lumberjack/context.rb#51
   def reset; end
 
   # Set tags on the context.
@@ -121,7 +132,7 @@ class Lumberjack::Context
   # @param tags [Hash] The tags to set.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/context.rb#18
+  # source://lumberjack//lib/lumberjack/context.rb#19
   def tag(tags); end
 
   # Returns the value of attribute tags.
@@ -434,9 +445,8 @@ class Lumberjack::Device::Writer < ::Lumberjack::Device
   # :additional_lines and :time_format options will be passed through to the
   # Template constuctor.
   #
-  # The default template is "[:time :severity :progname(:pid) #:unit_of_work_id] :message"
-  # with additional lines formatted as "\n [#:unit_of_work_id] :message". The unit of
-  # work id will only appear if it is present.
+  # The default template is "[:time :severity :progname(:pid)] :message"
+  # with additional lines formatted as "\n  :message".
   #
   # The size of the internal buffer in bytes can be set by providing :buffer_size (defaults to 32K).
   #
@@ -444,7 +454,7 @@ class Lumberjack::Device::Writer < ::Lumberjack::Device
   # @param options [Hash] The options for the device.
   # @return [Writer] a new instance of Writer
   #
-  # source://lumberjack//lib/lumberjack/device/writer.rb#66
+  # source://lumberjack//lib/lumberjack/device/writer.rb#65
   def initialize(stream, options = T.unsafe(nil)); end
 
   # The size of the internal buffer. Defaults to 32K.
@@ -458,21 +468,21 @@ class Lumberjack::Device::Writer < ::Lumberjack::Device
   # @param value [Integer] The size of the buffer in bytes.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/device/writer.rb#86
+  # source://lumberjack//lib/lumberjack/device/writer.rb#85
   def buffer_size=(value); end
 
   # Close the underlying stream.
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/device/writer.rb#119
+  # source://lumberjack//lib/lumberjack/device/writer.rb#118
   def close; end
 
   # Get the datetime format.
   #
   # @return [String] The datetime format.
   #
-  # source://lumberjack//lib/lumberjack/device/writer.rb#139
+  # source://lumberjack//lib/lumberjack/device/writer.rb#138
   def datetime_format; end
 
   # Set the datetime format.
@@ -480,14 +490,21 @@ class Lumberjack::Device::Writer < ::Lumberjack::Device
   # @param format [String] The datetime format.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/device/writer.rb#147
+  # source://lumberjack//lib/lumberjack/device/writer.rb#146
   def datetime_format=(format); end
+
+  # Return the underlying stream. Provided for API compatibility with Logger devices.
+  #
+  # @return [IO] The underlying stream.
+  #
+  # source://lumberjack//lib/lumberjack/device/writer.rb#155
+  def dev; end
 
   # Flush the underlying stream.
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/device/writer.rb#127
+  # source://lumberjack//lib/lumberjack/device/writer.rb#126
   def flush; end
 
   # Write an entry to the stream. The entry will be converted into a string using the defined template.
@@ -495,24 +512,24 @@ class Lumberjack::Device::Writer < ::Lumberjack::Device
   # @param entry [LogEntry, String] The entry to write to the stream.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/device/writer.rb#95
+  # source://lumberjack//lib/lumberjack/device/writer.rb#94
   def write(entry); end
 
   protected
 
   # Get the underlying stream.
   #
-  # source://lumberjack//lib/lumberjack/device/writer.rb#159
+  # source://lumberjack//lib/lumberjack/device/writer.rb#165
   def stream; end
 
   # Set the underlying stream.
   #
-  # source://lumberjack//lib/lumberjack/device/writer.rb#156
+  # source://lumberjack//lib/lumberjack/device/writer.rb#162
   def stream=(_arg0); end
 
   private
 
-  # source://lumberjack//lib/lumberjack/device/writer.rb#163
+  # source://lumberjack//lib/lumberjack/device/writer.rb#169
   def write_to_stream(lines); end
 end
 
@@ -564,7 +581,7 @@ Lumberjack::Device::Writer::DEFAULT_FIRST_LINE_TEMPLATE = T.let(T.unsafe(nil), S
 class Lumberjack::Formatter
   # @return [Formatter] a new instance of Formatter
   #
-  # source://lumberjack//lib/lumberjack/formatter.rb#37
+  # source://lumberjack//lib/lumberjack/formatter.rb#41
   def initialize; end
 
   # Add a formatter for a class. The formatter can be specified as either an object
@@ -613,7 +630,7 @@ class Lumberjack::Formatter
   # @yieldparam obj [Object] The object to format.
   # @yieldreturn [String] The formatted string.
   #
-  # source://lumberjack//lib/lumberjack/formatter.rb#93
+  # source://lumberjack//lib/lumberjack/formatter.rb#97
   def add(klass, formatter = T.unsafe(nil), *args, &block); end
 
   # Compatibility with the Logger::Formatter signature. This method will just convert the message
@@ -624,23 +641,37 @@ class Lumberjack::Formatter
   # @param progname [String] The name of the program logging the message.
   # @param msg [Object] The message object to format.
   #
-  # source://lumberjack//lib/lumberjack/formatter.rb#175
+  # source://lumberjack//lib/lumberjack/formatter.rb#193
   def call(severity, timestamp, progname, msg); end
 
   # Remove all formatters including the default formatter. Can be chained to add method calls.
   #
   # @return [self] Returns itself so that clear statements can be chained together.
   #
-  # source://lumberjack//lib/lumberjack/formatter.rb#149
+  # source://lumberjack//lib/lumberjack/formatter.rb#153
   def clear; end
+
+  # Return true if their are no registered formatters.
+  #
+  # @return [Boolean] true if there are no registered formatters, false otherwise.
+  #
+  # source://lumberjack//lib/lumberjack/formatter.rb#162
+  def empty?; end
 
   # Format a message object by applying all formatters attached to it.
   #
   # @param message [Object] The message object to format.
   # @return [Object] The formatted object.
   #
-  # source://lumberjack//lib/lumberjack/formatter.rb#159
+  # source://lumberjack//lib/lumberjack/formatter.rb#170
   def format(message); end
+
+  # Find the formatter for a class by looking it up using the class hierarchy.
+  #
+  # @api private
+  #
+  # source://lumberjack//lib/lumberjack/formatter.rb#202
+  def formatter_for(klass); end
 
   # Remove the formatter associated with a class. Remove statements can be chained together.
   #
@@ -653,15 +684,8 @@ class Lumberjack::Formatter
   # @param klass [Class, Module, String, Array<Class, Module, String>] The class or module to remove the formatters for.
   # @return [self] Returns itself so that remove statements can be chained together.
   #
-  # source://lumberjack//lib/lumberjack/formatter.rb#134
+  # source://lumberjack//lib/lumberjack/formatter.rb#138
   def remove(klass); end
-
-  private
-
-  # Find the formatter for a class by looking it up using the class hierarchy.
-  #
-  # source://lumberjack//lib/lumberjack/formatter.rb#182
-  def formatter_for(klass); end
 
   class << self
     # Returns a new empty formatter with no mapping. For historical reasons, a formatter
@@ -670,7 +694,7 @@ class Lumberjack::Formatter
     #
     # @return [Lumberjack::Formatter] a new empty formatter
     #
-    # source://lumberjack//lib/lumberjack/formatter.rb#32
+    # source://lumberjack//lib/lumberjack/formatter.rb#36
     def empty; end
   end
 end
@@ -754,6 +778,23 @@ class Lumberjack::Formatter::InspectFormatter
   def call(obj); end
 end
 
+# This formatter can be used to multiply a numeric value by a specified multiplier and
+# optionally round to a specified number of decimal places.
+#
+# source://lumberjack//lib/lumberjack/formatter/multiply_formatter.rb#7
+class Lumberjack::Formatter::MultiplyFormatter
+  # @param multiplier [Numeric] The multiplier to apply to the value.
+  # @param decimals [Integer, nil] The number of decimal places to round the result to.
+  #   If nil, no rounding is applied.
+  # @return [MultiplyFormatter] a new instance of MultiplyFormatter
+  #
+  # source://lumberjack//lib/lumberjack/formatter/multiply_formatter.rb#11
+  def initialize(multiplier, decimals = T.unsafe(nil)); end
+
+  # source://lumberjack//lib/lumberjack/formatter/multiply_formatter.rb#16
+  def call(value); end
+end
+
 # No-op formatter that just returns the object itself.
 #
 # source://lumberjack//lib/lumberjack/formatter/object_formatter.rb#6
@@ -789,6 +830,31 @@ class Lumberjack::Formatter::PrettyPrintFormatter
   #
   # source://lumberjack//lib/lumberjack/formatter/pretty_print_formatter.rb#10
   def width=(_arg0); end
+end
+
+# Log sensitive information in a redacted format showing the firat and last
+# characters of the value, with the rest replaced by asterisks. The number of
+# characters shown is dependent onthe length of the value; short values will
+# not show any characters in order to avoid revealing too much information.
+#
+# source://lumberjack//lib/lumberjack/formatter/redact_formatter.rb#9
+class Lumberjack::Formatter::RedactFormatter
+  # source://lumberjack//lib/lumberjack/formatter/redact_formatter.rb#10
+  def call(obj); end
+end
+
+# Round numeric values to a set number of decimal places. This is useful when logging
+# floating point numbers to reduce noise and rounding errors in the logs.
+#
+# source://lumberjack//lib/lumberjack/formatter/round_formatter.rb#7
+class Lumberjack::Formatter::RoundFormatter
+  # @return [RoundFormatter] a new instance of RoundFormatter
+  #
+  # source://lumberjack//lib/lumberjack/formatter/round_formatter.rb#8
+  def initialize(precision = T.unsafe(nil)); end
+
+  # source://lumberjack//lib/lumberjack/formatter/round_formatter.rb#12
+  def call(obj); end
 end
 
 # Format an object by calling `to_s` on it.
@@ -833,6 +899,48 @@ end
 # source://lumberjack//lib/lumberjack/formatter/structured_formatter.rb#9
 class Lumberjack::Formatter::StructuredFormatter::RecusiveReferenceError < ::StandardError; end
 
+# This class can be used as the return value from a formatter `call` method to
+# extract additional tags from an object being logged. This can be useful when there
+# using structured logging to include important metadata in the log message.
+#
+# @example
+#   # Automatically add tags with error details when logging an exception.
+#   logger.add_formatter(Exception, ->(e) {
+#   Lumberjack::Formatter::TaggedMessage.new(e.message, {
+#   error: {
+#   message: e.message,
+#   class: e.class.name,
+#   trace: e.backtrace
+#   }
+#   })
+#   })
+#
+# source://lumberjack//lib/lumberjack/formatter/tagged_message.rb#20
+class Lumberjack::Formatter::TaggedMessage
+  # @param formatter [Formatter] The formatter to apply the transformation to.
+  # @param transform [Proc] The transformation function to apply to the formatted string.
+  # @return [TaggedMessage] a new instance of TaggedMessage
+  #
+  # source://lumberjack//lib/lumberjack/formatter/tagged_message.rb#25
+  def initialize(message, tags); end
+
+  # source://lumberjack//lib/lumberjack/formatter/tagged_message.rb#34
+  def inspect; end
+
+  # Returns the value of attribute message.
+  #
+  # source://lumberjack//lib/lumberjack/formatter/tagged_message.rb#21
+  def message; end
+
+  # Returns the value of attribute tags.
+  #
+  # source://lumberjack//lib/lumberjack/formatter/tagged_message.rb#21
+  def tags; end
+
+  # source://lumberjack//lib/lumberjack/formatter/tagged_message.rb#30
+  def to_s; end
+end
+
 # Truncate a string object to a specific length. This is useful
 # for formatting messages when there is a limit on the number of
 # characters that can be logged per message. This formatter should
@@ -868,13 +976,20 @@ class Lumberjack::LogEntry
   # @param message [String] The message to log.
   # @param progname [String] The name of the program that created the log entry.
   # @param pid [Integer] The process id of the program that created the log entry.
-  # @param tags [Hash] A hash of tags to associate with the log entry.
+  # @param tags [Hash<String, Object>] A hash of tags to associate with the log entry.
   # @return [LogEntry] a new instance of LogEntry
   #
-  # source://lumberjack//lib/lumberjack/log_entry.rb#21
+  # source://lumberjack//lib/lumberjack/log_entry.rb#22
   def initialize(time, severity, message, progname, pid, tags); end
 
-  # source://lumberjack//lib/lumberjack/log_entry.rb#43
+  # Return true if the log entry has no message and no tags.
+  #
+  # @return [Boolean] True if the log entry is empty, false otherwise.
+  #
+  # source://lumberjack//lib/lumberjack/log_entry.rb#91
+  def empty?; end
+
+  # source://lumberjack//lib/lumberjack/log_entry.rb#44
   def inspect; end
 
   # Returns the value of attribute message.
@@ -888,6 +1003,17 @@ class Lumberjack::LogEntry
   #
   # source://lumberjack//lib/lumberjack/log_entry.rb#7
   def message=(_arg0); end
+
+  # Helper method to expand the tags into a nested structure. Tags with dots in the name
+  # will be expanded into nested hashes.
+  #
+  # @example
+  #   entry = Lumberjack::LogEntry.new(Time.now, Logger::INFO, "test", "app", 1500, "a.b.c" => 1, "a.b.d" => 2)
+  #   entry.nested_tags # => {"a" => {"b" => {"c" => 1, "d" => 2}}}
+  # @return [Hash] The tags expanded into a nested structure.
+  #
+  # source://lumberjack//lib/lumberjack/log_entry.rb#84
+  def nested_tags; end
 
   # Returns the value of attribute pid.
   #
@@ -925,12 +1051,15 @@ class Lumberjack::LogEntry
   # source://lumberjack//lib/lumberjack/log_entry.rb#7
   def severity=(_arg0); end
 
-  # source://lumberjack//lib/lumberjack/log_entry.rb#35
+  # source://lumberjack//lib/lumberjack/log_entry.rb#36
   def severity_label; end
 
   # Return the tag with the specified name.
   #
-  # source://lumberjack//lib/lumberjack/log_entry.rb#62
+  # @param name [String, Symbol] The tag name.
+  # @return [Object, nil] The tag value or nil if the tag does not exist.
+  #
+  # source://lumberjack//lib/lumberjack/log_entry.rb#70
   def tag(name); end
 
   # Returns the value of attribute tags.
@@ -957,29 +1086,34 @@ class Lumberjack::LogEntry
   # source://lumberjack//lib/lumberjack/log_entry.rb#7
   def time=(_arg0); end
 
-  # source://lumberjack//lib/lumberjack/log_entry.rb#39
+  # source://lumberjack//lib/lumberjack/log_entry.rb#40
   def to_s; end
 
-  # Deprecated - backward compatibility with 1.0 API
+  # @deprecated - backward compatibility with 1.0 API. Will be removed in version 2.0.
   #
-  # source://lumberjack//lib/lumberjack/log_entry.rb#48
+  # source://lumberjack//lib/lumberjack/log_entry.rb#49
   def unit_of_work_id; end
 
-  # Deprecated - backward compatibility with 1.0 API
+  # @deprecated - backward compatibility with 1.0 API. Will be removed in version 2.0.
   #
-  # source://lumberjack//lib/lumberjack/log_entry.rb#53
+  # source://lumberjack//lib/lumberjack/log_entry.rb#56
   def unit_of_work_id=(value); end
 
   private
 
-  # source://lumberjack//lib/lumberjack/log_entry.rb#68
+  # source://lumberjack//lib/lumberjack/log_entry.rb#103
+  def compact_tags(tags, seen = T.unsafe(nil)); end
+
+  # source://lumberjack//lib/lumberjack/log_entry.rb#97
   def tags_to_s; end
 end
 
 # source://lumberjack//lib/lumberjack/log_entry.rb#9
 Lumberjack::LogEntry::TIME_FORMAT = T.let(T.unsafe(nil), String)
 
-# source://lumberjack//lib/lumberjack/log_entry.rb#11
+# @deprecated Will be removed in version 2.0.
+#
+# source://lumberjack//lib/lumberjack/log_entry.rb#12
 Lumberjack::LogEntry::UNIT_OF_WORK_ID = T.let(T.unsafe(nil), String)
 
 # Logger is a thread safe logging object. It has a compatible API with the Ruby
@@ -1002,7 +1136,7 @@ Lumberjack::LogEntry::UNIT_OF_WORK_ID = T.let(T.unsafe(nil), String)
 # monitoring thread, but its use is highly recommended.
 #
 # Each log entry records the log message and severity along with the time it was logged, the
-# program name, process id, and unit of work id. The message will be converted to a string, but
+# program name, process id, and an optional hash of tags. The message will be converted to a string, but
 # otherwise, it is up to the device how these values are recorded. Messages are converted to strings
 # using a Formatter associated with the logger.
 #
@@ -1019,24 +1153,22 @@ class Lumberjack::Logger
   # If it is :null, it will be a Null device that won't record any output.
   # Otherwise, it will be assumed to be file path and wrapped in a Device::LogFile class.
   #
-  # This method can take the following options:
-  #
-  # * :level - The logging level below which messages will be ignored.
-  # * :formatter - The formatter to use for outputting messages to the log.
-  # * :datetime_format - The format to use for log timestamps.
-  # * :tag_formatter - The TagFormatter to use for formatting tags.
-  # * :progname - The name of the program that will be recorded with each log entry.
-  # * :flush_seconds - The maximum number of seconds between flush calls.
-  # * :roll - If the log device is a file path, it will be a Device::DateRollingLogFile if this is set.
-  # * :max_size - If the log device is a file path, it will be a Device::SizeRollingLogFile if this is set.
-  #
   # All other options are passed to the device constuctor.
   #
+  # @option options
+  # @option options
+  # @option options
+  # @option options
+  # @option options
+  # @option options
+  # @option options
+  # @option options
+  # @option options
   # @param device [Lumberjack::Device, Object, Symbol, String] The device to log to.
   # @param options [Hash] The options for the logger.
   # @return [Logger] a new instance of Logger
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#69
+  # source://lumberjack//lib/lumberjack/logger.rb#67
   def initialize(device = T.unsafe(nil), options = T.unsafe(nil)); end
 
   # Add a message when the severity is not known.
@@ -1044,7 +1176,7 @@ class Lumberjack::Logger
   # @param msg [Object] The message to log.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#417
+  # source://lumberjack//lib/lumberjack/logger.rb#437
   def <<(msg); end
 
   # ::Logger compatible method to add a log entry.
@@ -1054,7 +1186,7 @@ class Lumberjack::Logger
   # @param progname [String] The name of the program that is logging the message.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#229
+  # source://lumberjack//lib/lumberjack/logger.rb#249
   def add(severity, message = T.unsafe(nil), progname = T.unsafe(nil), &block); end
 
   # Add a message to the log with a given severity. The message can be either
@@ -1077,28 +1209,40 @@ class Lumberjack::Logger
   # @param tags [Hash] The tags to add to the log entry.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#188
+  # source://lumberjack//lib/lumberjack/logger.rb#202
   def add_entry(severity, message, progname = T.unsafe(nil), tags = T.unsafe(nil)); end
 
   # Close the logging device.
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#255
+  # source://lumberjack//lib/lumberjack/logger.rb#275
   def close; end
 
   # Returns +true+ if the logging device is closed.
   #
   # @return [Boolean] +true+ if the logging device is closed.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#264
+  # source://lumberjack//lib/lumberjack/logger.rb#284
   def closed?; end
+
+  # Set up a context block for the logger. All tags added within the block will be cleared when
+  # the block exits.
+  #
+  # @param block [Proc] The block to execute with the tag context.
+  # @return [TagContext] If no block is passed, then a Lumberjack::TagContext is returned that can be used
+  #   to interact with the tags (add, remove, etc.).
+  # @yield [TagContext] If a block is passed, it will be yielded a TagContext object that can be used to
+  #   add or remove tags within the context.
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#534
+  def context(&block); end
 
   # Get the timestamp format on the device if it has one.
   #
   # @return [String, nil] The timestamp format or nil if the device doesn't support it.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#91
+  # source://lumberjack//lib/lumberjack/logger.rb#105
   def datetime_format; end
 
   # Set the timestamp format on the device if it is supported.
@@ -1106,7 +1250,7 @@ class Lumberjack::Logger
   # @param format [String] The timestamp format.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#99
+  # source://lumberjack//lib/lumberjack/logger.rb#113
   def datetime_format=(format); end
 
   # Log a +DEBUG+ message. The message can be passed in either the +message+ argument or in a block.
@@ -1117,32 +1261,37 @@ class Lumberjack::Logger
   #   if the message is passed in a block.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#383
+  # source://lumberjack//lib/lumberjack/logger.rb#403
   def debug(message_or_progname_or_tags = T.unsafe(nil), progname_or_tags = T.unsafe(nil), &block); end
 
   # Set the log level to debug.
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#397
+  # source://lumberjack//lib/lumberjack/logger.rb#417
   def debug!; end
 
   # Return +true+ if +DEBUG+ messages are being logged.
   #
   # @return [Boolean]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#390
+  # source://lumberjack//lib/lumberjack/logger.rb#410
   def debug?; end
 
-  # The device being written to
+  # Get the logging device that is used to write log entries.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#40
+  # @return [Lumberjack::Device] The logging device.
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#90
   def device; end
 
-  # The device being written to
+  # Set the logging device to a new device.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#40
-  def device=(_arg0); end
+  # @param device [Lumberjack::Device] The new logging device.
+  # @return [void]
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#98
+  def device=(device); end
 
   # Log an +ERROR+ message. The message can be passed in either the +message+ argument or in a block.
   #
@@ -1152,21 +1301,21 @@ class Lumberjack::Logger
   #   if the message is passed in a block.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#308
+  # source://lumberjack//lib/lumberjack/logger.rb#328
   def error(message_or_progname_or_tags = T.unsafe(nil), progname_or_tags = T.unsafe(nil), &block); end
 
   # Set the log level to error.
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#322
+  # source://lumberjack//lib/lumberjack/logger.rb#342
   def error!; end
 
   # Return +true+ if +ERROR+ messages are being logged.
   #
   # @return [Boolean]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#315
+  # source://lumberjack//lib/lumberjack/logger.rb#335
   def error?; end
 
   # Log a +FATAL+ message. The message can be passed in either the +message+ argument or in a block.
@@ -1177,35 +1326,35 @@ class Lumberjack::Logger
   #   if the message is passed in a block.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#283
+  # source://lumberjack//lib/lumberjack/logger.rb#303
   def fatal(message_or_progname_or_tags = T.unsafe(nil), progname_or_tags = T.unsafe(nil), &block); end
 
   # Set the log level to fatal.
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#297
+  # source://lumberjack//lib/lumberjack/logger.rb#317
   def fatal!; end
 
   # Return +true+ if +FATAL+ messages are being logged.
   #
   # @return [Boolean]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#290
+  # source://lumberjack//lib/lumberjack/logger.rb#310
   def fatal?; end
 
   # Flush the logging device. Messages are not guaranteed to be written until this method is called.
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#246
+  # source://lumberjack//lib/lumberjack/logger.rb#266
   def flush; end
 
   # Get the Lumberjack::Formatter used to format objects for logging as messages.
   #
   # @return [Lumberjack::Formatter] The formatter.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#145
+  # source://lumberjack//lib/lumberjack/logger.rb#159
   def formatter; end
 
   # Set the Lumberjack::Formatter used to format objects for logging as messages.
@@ -1213,8 +1362,16 @@ class Lumberjack::Logger
   # @param value [Lumberjack::Formatter, Object] The formatter to use.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#138
+  # source://lumberjack//lib/lumberjack/logger.rb#152
   def formatter=(value); end
+
+  # Return true if the thread is currently in a Lumberjack::Context block.
+  # When the logger is in a context block, tagging will only apply to that block.
+  #
+  # @return [Boolean]
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#613
+  def in_tag_context?; end
 
   # Log an +INFO+ message. The message can be passed in either the +message+ argument or in a block.
   #
@@ -1224,21 +1381,21 @@ class Lumberjack::Logger
   #   if the message is passed in a block.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#358
+  # source://lumberjack//lib/lumberjack/logger.rb#378
   def info(message_or_progname_or_tags = T.unsafe(nil), progname_or_tags = T.unsafe(nil), &block); end
 
   # Set the log level to info.
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#372
+  # source://lumberjack//lib/lumberjack/logger.rb#392
   def info!; end
 
   # Return +true+ if +INFO+ messages are being logged.
   #
   # @return [Boolean]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#365
+  # source://lumberjack//lib/lumberjack/logger.rb#385
   def info?; end
 
   # The time that the device was last flushed.
@@ -1251,7 +1408,7 @@ class Lumberjack::Logger
   #
   # @return [Integer] The severity level.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#109
+  # source://lumberjack//lib/lumberjack/logger.rb#123
   def level; end
 
   # Set the log level using either an integer level like Logger::INFO or a label like
@@ -1260,7 +1417,7 @@ class Lumberjack::Logger
   # @param value [Integer, Symbol, String] The severity level.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#120
+  # source://lumberjack//lib/lumberjack/logger.rb#134
   def level=(value); end
 
   # ::Logger compatible method to add a log entry.
@@ -1270,14 +1427,32 @@ class Lumberjack::Logger
   # @param progname [String] The name of the program that is logging the message.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#229
+  # source://lumberjack//lib/lumberjack/logger.rb#249
   def log(severity, message = T.unsafe(nil), progname = T.unsafe(nil), &block); end
+
+  # Provided for compatibility with ActiveSupport::LoggerThreadSafeLevel to temporarily set the log level.
+  #
+  # @param level [Integer, String, Symbol] The log level to use inside the block.
+  # @return [Object] The result of the block.
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#468
+  def log_at(level, &block); end
+
+  # The Formatter used only for log entry messages.
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#40
+  def message_formatter; end
+
+  # The Formatter used only for log entry messages.
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#40
+  def message_formatter=(_arg0); end
 
   # Get the program name associated with log messages.
   #
   # @return [String]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#460
+  # source://lumberjack//lib/lumberjack/logger.rb#497
   def progname; end
 
   # Set the name of the program to attach to log entries.
@@ -1285,21 +1460,21 @@ class Lumberjack::Logger
   # source://lumberjack//lib/lumberjack/logger.rb#37
   def progname=(_arg0); end
 
-  # Remove a tag from the current tag context. If this is called inside a block to a
-  # call to `tag`, the tags will only be removed for the duration of that block. Otherwise
-  # they will be removed from the global tags.
+  # Remove a tag from the current tag context. If this is called inside a tag context,
+  # the tags will only be removed for the duration of that block. Otherwise they will be removed
+  # from the global tags.
   #
   # @param tag_names [Array<String, Symbol>] The tags to remove.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#493
+  # source://lumberjack//lib/lumberjack/logger.rb#561
   def remove_tag(*tag_names); end
 
   # Reopen the logging device.
   #
   # @param logdev [Object] passed through to the logging device.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#271
+  # source://lumberjack//lib/lumberjack/logger.rb#291
   def reopen(logdev = T.unsafe(nil)); end
 
   # Set the program name that is associated with log messages. If a block
@@ -1308,7 +1483,7 @@ class Lumberjack::Logger
   # @param value [String] The program name to use.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#449
+  # source://lumberjack//lib/lumberjack/logger.rb#477
   def set_progname(value, &block); end
 
   # Get the level of severity of entries that are logged. Entries with a lower
@@ -1316,7 +1491,7 @@ class Lumberjack::Logger
   #
   # @return [Integer] The severity level.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#109
+  # source://lumberjack//lib/lumberjack/logger.rb#123
   def sev_threshold; end
 
   # Set the log level using either an integer level like Logger::INFO or a label like
@@ -1325,7 +1500,7 @@ class Lumberjack::Logger
   # @param value [Integer, Symbol, String] The severity level.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#120
+  # source://lumberjack//lib/lumberjack/logger.rb#134
   def sev_threshold=(value); end
 
   # Silence the logger by setting a new log level inside a block. By default, only +ERROR+ or +FATAL+
@@ -1340,7 +1515,7 @@ class Lumberjack::Logger
   # @param temporary_level [Integer, String, Symbol] The log level to use inside the block.
   # @return [Object] The result of the block.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#433
+  # source://lumberjack//lib/lumberjack/logger.rb#453
   def silence(temporary_level = T.unsafe(nil), &block); end
 
   # Set +silencer+ to false to disable silencing the log.
@@ -1354,15 +1529,16 @@ class Lumberjack::Logger
   def silencer=(_arg0); end
 
   # Set a hash of tags on logger. If a block is given, the tags will only be set
-  # for the duration of the block. If this method is called inside such a block,
-  # the tags will only be defined on the tags in that block. When the parent block
-  # exits, all the tags will be reverted. If there is no block, then the tags will
-  # be defined as global and apply to all log statements.
+  # for the duration of the block. Otherwise the tags will be applied on the current
+  # logger context for the duration of that context.
+  #
+  # If there is no block or context, the tags will be applied to the global context.
+  # This behavior is deprecated. Use the `tag_globally` method to set global tags instead.
   #
   # @param tags [Hash] The tags to set.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#472
+  # source://lumberjack//lib/lumberjack/logger.rb#510
   def tag(tags, &block); end
 
   # The TagFormatter used for formatting tags for output
@@ -1375,6 +1551,22 @@ class Lumberjack::Logger
   # source://lumberjack//lib/lumberjack/logger.rb#43
   def tag_formatter=(_arg0); end
 
+  # Add global tags to the logger that will appear on all log entries.
+  #
+  # @param tags [Hash] The tags to set.
+  # @return [void]
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#550
+  def tag_globally(tags); end
+
+  # Get the value of a tag by name from the current tag context.
+  #
+  # @param name [String, Symbol] The name of the tag to get.
+  # @return [Object, nil] The value of the tag or nil if the tag does not exist.
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#584
+  def tag_value(name); end
+
   # Enable this logger to function like an ActiveSupport::TaggedLogger. This will make the logger
   # API compatible with ActiveSupport::TaggedLogger and is provided as a means of compatibility
   # with other libraries that assume they can call the `tagged` method on a logger to add tags.
@@ -1385,7 +1577,7 @@ class Lumberjack::Logger
   #
   # @return [Lumberjack::Logger] self.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#163
+  # source://lumberjack//lib/lumberjack/logger.rb#177
   def tagged_logger!; end
 
   # Return all tags in scope on the logger including global tags set on the Lumberjack
@@ -1393,7 +1585,7 @@ class Lumberjack::Logger
   #
   # @return [Hash]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#506
+  # source://lumberjack//lib/lumberjack/logger.rb#570
   def tags; end
 
   # Log a message when the severity is not known. Unknown messages will always appear in the log.
@@ -1405,7 +1597,7 @@ class Lumberjack::Logger
   #   if the message is passed in a block.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#409
+  # source://lumberjack//lib/lumberjack/logger.rb#429
   def unknown(message_or_progname_or_tags = T.unsafe(nil), progname_or_tags = T.unsafe(nil), &block); end
 
   # Remove all tags on the current logger and logging context within a block.
@@ -1414,7 +1606,7 @@ class Lumberjack::Logger
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#521
+  # source://lumberjack//lib/lumberjack/logger.rb#594
   def untagged(&block); end
 
   # Log a +WARN+ message. The message can be passed in either the +message+ argument or in a block.
@@ -1425,21 +1617,21 @@ class Lumberjack::Logger
   #   if the message is passed in a block.
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#333
+  # source://lumberjack//lib/lumberjack/logger.rb#353
   def warn(message_or_progname_or_tags = T.unsafe(nil), progname_or_tags = T.unsafe(nil), &block); end
 
   # Set the log level to warn.
   #
   # @return [void]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#347
+  # source://lumberjack//lib/lumberjack/logger.rb#367
   def warn!; end
 
   # Return +true+ if +WARN+ messages are being logged.
   #
   # @return [Boolean]
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#340
+  # source://lumberjack//lib/lumberjack/logger.rb#360
   def warn?; end
 
   # Adjust the log level during the block execution for the current Fiber only.
@@ -1447,42 +1639,56 @@ class Lumberjack::Logger
   # @param severity [Integer, Symbol, String] The severity level.
   # @return [Object] The result of the block.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#130
+  # source://lumberjack//lib/lumberjack/logger.rb#144
   def with_level(severity, &block); end
+
+  # Set the logger progname for the duration of the block.
+  #
+  # @param value [String] The program name to use.
+  # @return [Object] The result of the block.
+  # @yield [Object] The block to execute with the program name set.
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#490
+  def with_progname(value, &block); end
 
   private
 
   # Dereference arguments to log calls so we can have methods with compatibility with ::Logger
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#539
+  # source://lumberjack//lib/lumberjack/logger.rb#620
   def call_add_entry(severity, message_or_progname_or_tags, progname_or_tags, &block); end
 
   # Create a thread that will periodically call flush.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#627
+  # source://lumberjack//lib/lumberjack/logger.rb#719
   def create_flusher_thread(flush_seconds); end
+
+  # Merge a tags hash into an existing tags hash.
+  #
+  # source://lumberjack//lib/lumberjack/logger.rb#645
+  def merge_tags(current_tags, tags); end
 
   # Open a logging device.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#596
+  # source://lumberjack//lib/lumberjack/logger.rb#688
   def open_device(device, options); end
 
   # Set a local value for a thread tied to this object within a block.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#585
+  # source://lumberjack//lib/lumberjack/logger.rb#677
   def push_thread_local_value(name, value); end
 
   # Set a local value for a thread tied to this object.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#564
+  # source://lumberjack//lib/lumberjack/logger.rb#656
   def set_thread_local_value(name, value); end
 
   # Get a local value for a thread tied to this object.
   #
-  # source://lumberjack//lib/lumberjack/logger.rb#579
+  # source://lumberjack//lib/lumberjack/logger.rb#671
   def thread_local_value(name); end
 
-  # source://lumberjack//lib/lumberjack/logger.rb#617
+  # source://lumberjack//lib/lumberjack/logger.rb#709
   def write_to_device(entry); end
 end
 
@@ -1491,43 +1697,62 @@ module Lumberjack::Rack; end
 
 # Middleware to create a global context for Lumberjack for the scope of a rack request.
 #
-# source://lumberjack//lib/lumberjack/rack/context.rb#6
+# The optional `env_tags` parameter can be used to set up global tags from the request
+# environment. This is useful for setting tags that are relevant to the entire request
+# like the request id, host, etc.
+#
+# source://lumberjack//lib/lumberjack/rack/context.rb#10
 class Lumberjack::Rack::Context
+  # @param app [Object] The rack application.
+  # @param env_tags [Hash] A hash of tags to set from the request environment. If a tag value is
+  #   a Proc, it will be called with the request `env` as an argument to allow dynamic tag values
+  #   based on request data.
   # @return [Context] a new instance of Context
   #
-  # source://lumberjack//lib/lumberjack/rack/context.rb#7
-  def initialize(app); end
+  # source://lumberjack//lib/lumberjack/rack/context.rb#15
+  def initialize(app, env_tags = T.unsafe(nil)); end
 
-  # source://lumberjack//lib/lumberjack/rack/context.rb#11
+  # source://lumberjack//lib/lumberjack/rack/context.rb#20
   def call(env); end
+
+  private
+
+  # source://lumberjack//lib/lumberjack/rack/context.rb#29
+  def apply_tags(env); end
 end
 
 # Support for using the Rails ActionDispatch request id in the log.
 # The format is expected to be a random UUID and only the first chunk is used for terseness
 # if the abbreviated argument is true.
 #
-# source://lumberjack//lib/lumberjack/rack/request_id.rb#8
+# @deprecated Use tags instead of request id for unit of work. Will be removed in version 2.0.
+#
+# source://lumberjack//lib/lumberjack/rack/request_id.rb#10
 class Lumberjack::Rack::RequestId
   # @return [RequestId] a new instance of RequestId
   #
-  # source://lumberjack//lib/lumberjack/rack/request_id.rb#11
+  # source://lumberjack//lib/lumberjack/rack/request_id.rb#13
   def initialize(app, abbreviated = T.unsafe(nil)); end
 
-  # source://lumberjack//lib/lumberjack/rack/request_id.rb#16
+  # source://lumberjack//lib/lumberjack/rack/request_id.rb#20
   def call(env); end
 end
 
-# source://lumberjack//lib/lumberjack/rack/request_id.rb#9
+# source://lumberjack//lib/lumberjack/rack/request_id.rb#11
 Lumberjack::Rack::RequestId::REQUEST_ID = T.let(T.unsafe(nil), String)
 
-# source://lumberjack//lib/lumberjack/rack/unit_of_work.rb#5
+# with an identifier to tie log entries together in a unit of work. Will be removed in version 2.0.
+#
+# @deprecated Use the Lumberjack::Rack::Context middleware instead to set a global tag
+#
+# source://lumberjack//lib/lumberjack/rack/unit_of_work.rb#7
 class Lumberjack::Rack::UnitOfWork
   # @return [UnitOfWork] a new instance of UnitOfWork
   #
-  # source://lumberjack//lib/lumberjack/rack/unit_of_work.rb#6
+  # source://lumberjack//lib/lumberjack/rack/unit_of_work.rb#8
   def initialize(app); end
 
-  # source://lumberjack//lib/lumberjack/rack/unit_of_work.rb#10
+  # source://lumberjack//lib/lumberjack/rack/unit_of_work.rb#14
   def call(env); end
 end
 
@@ -1585,6 +1810,59 @@ Lumberjack::Severity::UNKNOWN = T.let(T.unsafe(nil), Integer)
 # source://lumberjack//lib/lumberjack/severity.rb#9
 Lumberjack::Severity::WARN = T.let(T.unsafe(nil), Integer)
 
+# A tag context provides an interface for manipulating a tag hash.
+#
+# source://lumberjack//lib/lumberjack/tag_context.rb#5
+class Lumberjack::TagContext
+  # @return [TagContext] a new instance of TagContext
+  #
+  # source://lumberjack//lib/lumberjack/tag_context.rb#6
+  def initialize(tags); end
+
+  # Get a tag value.
+  #
+  # @param name [String, Symbol] The tag key.
+  # @return [Object] The tag value.
+  #
+  # source://lumberjack//lib/lumberjack/tag_context.rb#25
+  def [](name); end
+
+  # Set a tag value.
+  #
+  # @param name [String, Symbol] The tag name.
+  # @param value [Object] The tag value.
+  # @return [void]
+  #
+  # source://lumberjack//lib/lumberjack/tag_context.rb#51
+  def []=(name, value); end
+
+  # Remove tags from the context.
+  #
+  # @param names [Array<String, Symbol>] The tag names to remove.
+  # @return [void]
+  #
+  # source://lumberjack//lib/lumberjack/tag_context.rb#63
+  def delete(*names); end
+
+  # Merge new tags into the context tags. Tag values will be flattened using dot notation
+  # on the keys. So `{ a: { b: 'c' } }` will become `{ 'a.b' => 'c' }`.
+  #
+  # If a block is given, then the tags will only be added for the duration of the block.
+  #
+  # @param tags [Hash] The tags to set.
+  # @return [void]
+  #
+  # source://lumberjack//lib/lumberjack/tag_context.rb#17
+  def tag(tags); end
+
+  # Return a copy of the tags as a hash.
+  #
+  # @return [Hash]
+  #
+  # source://lumberjack//lib/lumberjack/tag_context.rb#74
+  def to_h; end
+end
+
 # Class for formatting tags. You can register a default formatter and tag
 # name specific formatters. Formatters can be either `Lumberjack::Formatter`
 # objects or any object that responds to `call`.
@@ -1600,23 +1878,33 @@ class Lumberjack::TagFormatter
   # source://lumberjack//lib/lumberjack/tag_formatter.rb#12
   def initialize; end
 
-  # Add a formatter for specific tag names. This can either be a Lumberjack::Formatter
-  # or an object that responds to `call` or a block. The default formatter will not be
-  # applied.
+  # Add a formatter for specific tag names or object classes. This can either be a Lumberjack::Formatter
+  # or an object that responds to `call` or a block. The formatter will be applied if it matches either a tag name
+  # or if the tag value is an instance of a registered class. Tag name formatters will take precedence
+  # over class formatters. The default formatter will not be applied to a value if a tag formatter
+  # is applied to it.
   #
-  # @param names [String, Array<String>] The tag names to apply the formatter to.
+  # Name formatters can be applied to nested hashes using dot syntax. For example, if you add a formatter
+  # for "foo.bar", it will be applied to the value of the "bar" key in the "foo" tag if that value is a hash.
+  #
+  # Class formatters will be applied recursively to nested hashes and arrays.
+  #
+  # @example
+  #   tag_formatter.add("password", &:redact)
+  # @param names_or_classes [String, Module, Array<String, Module>] The tag names or object classes
+  #   to apply the formatter to.
   # @param formatter [Lumberjack::Formatter, #call, nil] The formatter to use.
   #   If this is nil, then the block will be used as the formatter.
   # @return [Lumberjack::TagFormatter] self
   #
-  # source://lumberjack//lib/lumberjack/tag_formatter.rb#46
-  def add(names, formatter = T.unsafe(nil), &block); end
+  # source://lumberjack//lib/lumberjack/tag_formatter.rb#58
+  def add(names_or_classes, formatter = T.unsafe(nil), &block); end
 
   # Remove all formatters.
   #
   # @return [Lumberjack::TagFormatter] self
   #
-  # source://lumberjack//lib/lumberjack/tag_formatter.rb#73
+  # source://lumberjack//lib/lumberjack/tag_formatter.rb#93
   def clear; end
 
   # Add a default formatter applied to all tag values. This can either be a Lumberjack::Formatter
@@ -1626,7 +1914,7 @@ class Lumberjack::TagFormatter
   #   If this is nil, then the block will be used as the formatter.
   # @return [Lumberjack::TagFormatter] self
   #
-  # source://lumberjack//lib/lumberjack/tag_formatter.rb#23
+  # source://lumberjack//lib/lumberjack/tag_formatter.rb#24
   def default(formatter = T.unsafe(nil), &block); end
 
   # Format a hash of tags using the formatters
@@ -1634,48 +1922,56 @@ class Lumberjack::TagFormatter
   # @param tags [Hash] The tags to format.
   # @return [Hash] The formatted tags.
   #
-  # source://lumberjack//lib/lumberjack/tag_formatter.rb#83
+  # source://lumberjack//lib/lumberjack/tag_formatter.rb#103
   def format(tags); end
 
   # Remove formatters for specific tag names. The default formatter will still be applied.
   #
-  # @param names [String, Array<String>] The tag names to remove the formatter from.
+  # @param names_or_classes [String, Module, Array<String, Module>] The tag names or classes to remove the formatter from.
   # @return [Lumberjack::TagFormatter] self
   #
-  # source://lumberjack//lib/lumberjack/tag_formatter.rb#63
-  def remove(names); end
+  # source://lumberjack//lib/lumberjack/tag_formatter.rb#79
+  def remove(names_or_classes); end
 
   # Remove the default formatter.
   #
   # @return [Lumberjack::TagFormatter] self
   #
-  # source://lumberjack//lib/lumberjack/tag_formatter.rb#33
+  # source://lumberjack//lib/lumberjack/tag_formatter.rb#34
   def remove_default; end
 
   private
 
-  # source://lumberjack//lib/lumberjack/tag_formatter.rb#104
+  # source://lumberjack//lib/lumberjack/tag_formatter.rb#180
+  def class_formatter(klass); end
+
+  # source://lumberjack//lib/lumberjack/tag_formatter.rb#169
   def dereference_formatter(formatter); end
+
+  # source://lumberjack//lib/lumberjack/tag_formatter.rb#125
+  def formatted_tag_value(name, value, skip_classes: T.unsafe(nil), prefix: T.unsafe(nil)); end
+
+  # source://lumberjack//lib/lumberjack/tag_formatter.rb#114
+  def formatted_tags(tags, skip_classes: T.unsafe(nil), prefix: T.unsafe(nil)); end
 end
 
 # Methods to make Lumberjack::Logger API compatible with ActiveSupport::TaggedLogger.
 #
 # source://lumberjack//lib/lumberjack/tagged_logger_support.rb#8
 module Lumberjack::TaggedLoggerSupport
-  # source://lumberjack//lib/lumberjack/tagged_logger_support.rb#62
+  # source://lumberjack//lib/lumberjack/tagged_logger_support.rb#73
   def clear_tags!; end
 
-  # source://lumberjack//lib/lumberjack/tagged_logger_support.rb#56
+  # source://lumberjack//lib/lumberjack/tagged_logger_support.rb#60
   def pop_tags(size = T.unsafe(nil)); end
 
-  # source://lumberjack//lib/lumberjack/tagged_logger_support.rb#52
+  # source://lumberjack//lib/lumberjack/tagged_logger_support.rb#56
   def push_tags(*tags); end
 
   # Compatibility with ActiveSupport::TaggedLogging which only supports adding tags as strings.
-  # If a tag looks like "key:value"  or "key=value", it will be added as a key value pair.
-  # Otherwise it will be appended to a list named "tagged".
+  # Tags will be added to the "tagged" key in the logger's tags hash as an array.
   #
-  # source://lumberjack//lib/lumberjack/tagged_logger_support.rb#43
+  # source://lumberjack//lib/lumberjack/tagged_logger_support.rb#42
   def tagged(*tags, &block); end
 end
 
@@ -1741,7 +2037,7 @@ class Lumberjack::Tags
     # @param hash [Hash] The hash to transform.
     # @return [Hash] The hash with string keys and expanded values.
     #
-    # source://lumberjack//lib/lumberjack/tags.rb#31
+    # source://lumberjack//lib/lumberjack/tags.rb#25
     def expand_runtime_values(hash); end
 
     # Transform hash keys to strings. This method exists for optimization and backward compatibility.
@@ -1833,3 +2129,108 @@ Lumberjack::Template::PLACEHOLDER_PATTERN = T.let(T.unsafe(nil), Regexp)
 
 # source://lumberjack//lib/lumberjack/template.rb#17
 Lumberjack::Template::TEMPLATE_ARGUMENT_ORDER = T.let(T.unsafe(nil), Array)
+
+# source://lumberjack//lib/lumberjack/utils.rb#6
+module Lumberjack::Utils
+  class << self
+    # Print warning when deprecated methods are called the first time. This can be disabled
+    # by setting the environment variable `LUMBERJACK_NO_DEPRECATION_WARNINGS` to "true".
+    # You can see every usage of a deprecated method along with a full stack trace by setting
+    # the environment variable `VERBOSE_LUMBERJACK_DEPRECATION_WARNING` to "true".
+    #
+    # @param method [String] The name of the deprecated method.
+    # @param message [String] Optional message to include in the warning.
+    # @yield The block to execute after the warning.
+    #
+    # source://lumberjack//lib/lumberjack/utils.rb#26
+    def deprecated(method, message); end
+
+    # Expand a hash of tags that may contain nested hashes or dot notation keys. Dot notation tags
+    # will be expanded into nested hashes.
+    #
+    # @example
+    #   expand_tags({"user.id" => 123, "user.name" => "Alice", "action" => "login"})
+    #   # => {"user" => {"id" => 123, "name" => "Alice"}, "action" => "login"}
+    # @param tags [Hash] The hash of tags to expand.
+    # @return [Hash] The expanded hash with dot notation keys.
+    #
+    # source://lumberjack//lib/lumberjack/utils.rb#125
+    def expand_tags(tags); end
+
+    # Flatten a tag hash to a single level hash with dot notation for nested keys.
+    #
+    # @example
+    #   expand_tags(user: {id: 123, name: "Alice"}, action: "login")})
+    #   # => {"user.id" => 123, "user.name" => "Alice", "action" => "login"}
+    # @param tag_hash [Hash] The hash to flatten.
+    # @return [Hash<String, Object>] The flattened hash.
+    #
+    # source://lumberjack//lib/lumberjack/utils.rb#110
+    def flatten_tags(tag_hash); end
+
+    # Force encode a string to UTF-8. Any invalid byte sequences will be
+    # ignored and replaced with an empty string.
+    #
+    # @param str [String] The string to encode.
+    # @return [String] The UTF-8 encoded string.
+    #
+    # source://lumberjack//lib/lumberjack/utils.rb#97
+    def force_utf8(str); end
+
+    # Generate a global process ID that includes the hostname and process ID.
+    #
+    # @return [String] The global process ID.
+    #
+    # source://lumberjack//lib/lumberjack/utils.rb#67
+    def global_pid; end
+
+    # Generate a global thread ID that includes the global process ID and the thread name.
+    #
+    # @return [String] The global thread ID.
+    #
+    # source://lumberjack//lib/lumberjack/utils.rb#78
+    def global_thread_id; end
+
+    # Get the hostname of the machine. The returned value will be in UTF-8 encoding.
+    #
+    # @return [String] The hostname of the machine.
+    #
+    # source://lumberjack//lib/lumberjack/utils.rb#49
+    def hostname; end
+
+    # Set the hostname to a specific value. If this is not specified, it will use the system hostname.
+    #
+    # @param hostname [String]
+    # @return [void]
+    #
+    # source://lumberjack//lib/lumberjack/utils.rb#60
+    def hostname=(hostname); end
+
+    # Get the name of a thread. The value will be based on the thread's name if it exists.
+    # Otherwise a unique id is generated based on the thread's object id. Only alphanumeric
+    # characters, underscores, dashes, and periods are kept in thread name.
+    #
+    # @param thread [Thread] The thread to get the name for. Defaults to the current thread.
+    # @return [String] The name of the thread.
+    #
+    # source://lumberjack//lib/lumberjack/utils.rb#88
+    def thread_name(thread = T.unsafe(nil)); end
+
+    private
+
+    # source://lumberjack//lib/lumberjack/utils.rb#153
+    def expand_dot_notation_hash(hash, expanded = T.unsafe(nil)); end
+
+    # source://lumberjack//lib/lumberjack/utils.rb#133
+    def flatten_hash_recursive(hash, prefix = T.unsafe(nil)); end
+
+    # source://lumberjack//lib/lumberjack/utils.rb#144
+    def slugify(str); end
+  end
+end
+
+# source://lumberjack//lib/lumberjack/utils.rb#10
+Lumberjack::Utils::NON_SLUGGABLE_PATTERN = T.let(T.unsafe(nil), Regexp)
+
+# source://lumberjack//lib/lumberjack/utils.rb#7
+Lumberjack::Utils::UNDEFINED = T.let(T.unsafe(nil), Object)
