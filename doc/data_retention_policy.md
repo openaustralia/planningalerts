@@ -30,7 +30,10 @@ The Primary reason for DB growth is the combination of:
 * Only look at reducing version table size (32 out of 50 GB, ie 72%)
     * Initially do a manual remove of all the duplicates (from application touching authority table),
     * Later change the code so it doesn't create duplicate versions (move 2 fields to their own tables, remove
-      `touch: true` from application -> authority relationship))
+      `touch: true` from application -> authority relationship, since replaced by the next point))
+* Done: touching an authority no longer creates a version. `touch: true` stays, so `updated_at` still moves.
+    * Until the import log has its own table, it only reaches version history when something else about the authority
+      changes
 * When we split boundary and last_scraper_run_log from authority out to their own tables:
     * Keep a history of all boundary changes
     * Only keep the last 6 months of import log version history

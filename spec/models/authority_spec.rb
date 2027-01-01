@@ -3,6 +3,14 @@
 require "spec_helper"
 
 describe Authority do
+  describe "version history" do
+    it "records a new version when its details change" do
+      authority = create(:authority)
+
+      expect { authority.update!(email: "planning@example.com") }.to change { authority.versions.count }.by(1)
+    end
+  end
+
   describe "validations" do
     let!(:existing_authority) { create(:authority, short_name: "Existing Council") }
 
