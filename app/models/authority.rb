@@ -33,7 +33,10 @@ class Authority < ApplicationRecord
   has_many :applications, dependent: :restrict_with_exception
   has_many :comments, through: :applications
   has_one :github_issue, dependent: :destroy
-  has_paper_trail ignore: %i[last_scraper_run_log boundary]
+  # Leaves out :touch, which every saved application triggers. A touch only changes updated_at, but its version
+  # would store the whole record, including boundary and last_scraper_run_log. So a new import log only reaches
+  # version history along with some other change.
+  has_paper_trail on: %i[create update destroy], ignore: %i[last_scraper_run_log boundary]
 
   DEFAULT_BROKEN_AFTER_DAYS = T.let(14, Integer)
   MAX_BROKEN_AFTER_DAYS = T.let(3650, Integer)

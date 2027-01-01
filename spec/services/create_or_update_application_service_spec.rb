@@ -89,6 +89,13 @@ describe CreateOrUpdateApplicationService do
     expect(Application.count).to eq 0
   end
 
+  # Saving an application touches its authority, which changes nothing worth keeping
+  it "does not create a new version of the authority" do
+    authority
+
+    expect { application }.not_to(change { authority.versions.count })
+  end
+
   context "with updated application with new data" do
     let(:updated_application) do
       described_class.call(
