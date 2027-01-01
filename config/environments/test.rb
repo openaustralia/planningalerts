@@ -11,8 +11,12 @@ Rails.application.configure do
 
   # Used to generate urls outside of the request cycle (in mailer, sidekiq, etc..)
   config.x.host = "localhost"
-  # For logging API calls and full text search (searchkick)
-  config.x.elasticsearch_url = "http://localhost:9200"
+  # For logging API calls and full text search (searchkick). Most specs never reach these
+  # services; the ones in spec/integration do. The defaults are the Docker hostnames, as in
+  # config/database.yml, and CI points them at localhost
+  config.x.elasticsearch_url = ENV.fetch("ELASTICSEARCH_URL") { "http://elasticsearch:9200" }
+  # A database number development doesn't use, so specs can't touch development's flags
+  config.x.flipper_redis_url = ENV.fetch("FLIPPER_REDIS_URL") { "redis://redis:6379/12" }
   # Needs to be set in test for sidekiq initialiser to work
   # The value is kind of irrelevant actually
   # TODO: #2167 Fix this
