@@ -133,6 +133,19 @@ Invoking `bin/rspec` directly skips that whole chain. This is why CI passes on
 `docker compose run web bin/guard` gives you a watcher that reruns affected
 specs and RuboCop on save.
 
+## Writing specs
+
+Follow [Better Specs](https://www.betterspecs.org/) in new specs, and in the examples you change. In particular:
+
+- Name the method in `describe`: `.finish` for a class method, `#finish` for an instance method.
+- Start each `context` with "when", "with" or "without".
+- Keep descriptions under 40 characters, in the present tense, without "should".
+- Check one thing per example. Slow specs, such as feature specs, can check several.
+- Use `subject` and `let` rather than instance variables.
+- Mock only what the specs can't use, such as external services, and run this repository's own code for real.
+
+Many older specs don't follow this yet. Leave them alone unless you're changing them anyway.
+
 ## Sorbet is not optional here
 
 **Every `.rb` file in `app/` and `lib/` carries `# typed: strict`.** There are
